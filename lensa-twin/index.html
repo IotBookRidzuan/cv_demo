@@ -4,54 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LENSA Twin</title>
-<meta name="claude:search" content="LENSA Twin is a bilingual (Malay/English) speech delivery analyser. A glowing hologram face mesh locks onto the speaker's real face in the live camera or a chosen video, and a small rotatable 3D analysis twin sits beside it. Side panels show live data: delivery confidence score, voice level and pitch, eye contact, blinking, eye and lip opening, head tilt and turn, with a waveform, clickable timeline and copyable report. Dark holographic AR HUD look, like a broadcast analysis wall or a face-tracking lab.">
+<meta name="claude:search" content="LENSA Twin is a bilingual (Malay/English) speech delivery analyser. A multicolour hologram face mesh locks onto the speaker's real face in the live camera or a chosen video, with a small rotatable 3D analysis twin beside it. Side panels mix chart types: confidence ring gauge, stress-cue speedometer, radar of delivery skills, voice spectrum, pitch line, head-pose needle gauges, eye-contact and speaking-time donuts, eye/lip bars and a blink gauge, plus a timeline and copyable report. Futuristic neon AR HUD look with a camera picker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#03141b;--gl:rgba(4,24,32,.72);--ln:rgba(57,240,214,.22);--cy:#39f0d6;--cy2:#1aa89a;--or:#ff7a3d;--ink:#e2faf6;--mu:#8fb6ba;--hd:"Chakra Petch",system-ui,sans-serif}
+:root{color-scheme:dark;--bg:#060a1a;--gl:rgba(10,14,36,.66);--ln:rgba(140,150,255,.22);--cy:#2ff3e0;--pk:#ff4fd8;--vi:#8b7bff;--lm:#b6ff4a;--am:#ffc53d;--or:#ff7a3d;--bl:#3db8ff;--ink:#eef1ff;--mu:#a2a8cf;--hd:"Chakra Petch",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.num{font-family:var(--hd);margin:0;line-height:1.05}
-button,input{font:inherit;color:inherit}
-button{background:rgba(8,41,53,.85);border:1px solid var(--ln);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;white-space:nowrap}
-button:hover{border-color:var(--cy2)}button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
-button[aria-pressed=true]{border-color:var(--cy);color:var(--cy);background:rgba(57,240,214,.1)}
-.gl{background:var(--gl);border:1px solid var(--ln);border-radius:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+button,input,select{font:inherit;color:inherit}
+button,select{background:rgba(20,24,60,.85);border:1px solid var(--ln);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--vi)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--cy);color:var(--cy);background:rgba(47,243,224,.1)}
+.gl{background:var(--gl);border:1px solid var(--ln);border-radius:14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);position:relative}
+.gl::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(135deg,var(--a,#2ff3e0),transparent 40%,transparent 70%,var(--b,#ff4fd8));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.55;pointer-events:none}
 .lab{font-size:12.5px;color:var(--mu)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.app{display:grid;grid-template-columns:300px minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh;gap:12px;padding:12px;position:relative}
-#stage{grid-column:1/-1;grid-row:1/-1;margin:-12px;position:relative;overflow:hidden;background:radial-gradient(60% 55% at 50% 45%,#0b3a46 0,#03141b 75%)}
+.app{display:grid;grid-template-columns:320px minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh;gap:12px;padding:12px;position:relative}
+#stage{grid-column:1/-1;grid-row:1/-1;margin:-12px;position:relative;overflow:hidden;background:radial-gradient(50% 50% at 30% 30%,#2a1260 0,transparent 70%),radial-gradient(50% 50% at 75% 70%,#063a4a 0,transparent 70%),#060a1a}
 #bg,#ar,#ov,.tint,.grid{position:absolute;inset:0;width:100%;height:100%}
-#bg{object-fit:cover;filter:saturate(.6) brightness(.7) contrast(1.05);opacity:0;transition:opacity .6s}
+#bg{object-fit:cover;filter:saturate(1.15) contrast(1.05);opacity:0;transition:opacity .6s}
 #bg.on{opacity:1}#bg.mir{transform:scaleX(-1)}
-.grid{background-image:linear-gradient(rgba(57,240,214,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(57,240,214,.06) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(60% 60% at 50% 50%,#000,transparent)}
-.tint{background:linear-gradient(90deg,rgba(3,20,27,.85),rgba(3,20,27,.1) 28%,rgba(3,20,27,.1) 72%,rgba(3,20,27,.85)),repeating-linear-gradient(0deg,rgba(57,240,214,.03) 0 1px,transparent 1px 4px);pointer-events:none}
+.grid{background-image:linear-gradient(rgba(139,123,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(139,123,255,.08) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(60% 60% at 50% 50%,#000,transparent)}
+.tint{background:linear-gradient(90deg,rgba(6,10,26,.8),rgba(6,10,26,0) 26%,rgba(6,10,26,0) 74%,rgba(6,10,26,.8)),linear-gradient(0deg,rgba(6,10,26,.6),transparent 30%);pointer-events:none}
 header,.left,.right,.dock{position:relative;z-index:2}
 header{grid-column:1/-1;grid-row:1;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .brand{display:flex;gap:10px;align-items:center}
-.brand h1{font-size:22px}.brand h1 b{color:var(--cy)}.brand p{margin:0;font-size:12.5px;color:var(--mu)}
+.brand h1{font-size:22px;background:linear-gradient(90deg,#2ff3e0,#8b7bff,#ff4fd8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{margin:0;font-size:12.5px;color:var(--mu)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .chip{font-size:12.5px;padding:5px 10px;border-radius:99px;border:1px solid var(--ln);color:var(--mu);display:flex;gap:6px;align-items:center;background:var(--gl)}
-.chip i{width:8px;height:8px;border-radius:50%;background:#456}
-.chip.on i{background:var(--cy);box-shadow:0 0 8px var(--cy)}.chip.wait i{background:var(--or);animation:bl 1s infinite}
+.chip i{width:8px;height:8px;border-radius:50%;background:#556}
+.chip.on i{background:var(--lm);box-shadow:0 0 8px var(--lm)}.chip.wait i{background:var(--am);animation:bl 1s infinite}
 @keyframes bl{50%{opacity:.3}}
 .lang{display:flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
 .lang button{border:0;border-radius:0;min-height:38px;padding:0 12px;background:var(--gl)}
 .center{grid-column:2;grid-row:2;position:relative;z-index:1;pointer-events:none}
-.who{position:absolute;left:0;top:0;display:flex;gap:7px;align-items:center;font-family:var(--hd);font-size:13px}
-.rec{width:8px;height:8px;border-radius:50%;background:var(--or);box-shadow:0 0 8px var(--or);animation:bl 1.2s infinite}
-.ttl{position:absolute;right:0;top:0;text-align:right}
-.ttl h2{font-size:14px;color:var(--cy)}.ttl p{margin:2px 0 0;font-size:12px;color:var(--mu)}
-.msg{position:absolute;inset:30% 8% auto;text-align:center;color:var(--ink);font-size:15px;text-shadow:0 1px 8px #000}
-.tag{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(3,20,27,.85),rgba(3,20,27,.35))}
+.who{position:absolute;left:0;top:0;display:flex;gap:7px;align-items:center;font-family:var(--hd);font-size:13px;text-shadow:0 1px 6px #000}
+.rec{width:8px;height:8px;border-radius:50%;background:var(--pk);box-shadow:0 0 8px var(--pk);animation:bl 1.2s infinite}
+.ttl{position:absolute;right:0;top:0;text-align:right;text-shadow:0 1px 6px #000}
+.ttl h2{font-size:14px;color:var(--cy)}.ttl p{margin:2px 0 0;font-size:12px;color:var(--ink)}
+.msg{position:absolute;left:6%;right:6%;top:40%;text-align:center;font-size:15px;padding:12px 16px;border-radius:12px;background:rgba(6,10,26,.75);display:none}
+.msg.on{display:block}
+.tag{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(6,10,26,.85),rgba(6,10,26,.3))}
 .tag b{font-family:var(--hd);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:16em;display:block}
 #wave{width:100%;height:30px;display:block}
 .spk{font-size:12px;padding:4px 9px;border-radius:99px;border:1px solid var(--ln);color:var(--mu);white-space:nowrap}
-.spk.on{color:#022;background:var(--cy);border-color:var(--cy)}
+.spk.on{color:#101;background:var(--pk);border-color:var(--pk)}
 </style>
 <div class="app" id="app">
 <div id="stage">
@@ -64,8 +67,8 @@ header{grid-column:1/-1;grid-row:1;display:flex;gap:10px;align-items:center;just
 
 <header>
   <div class="brand">
-    <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#39f0d6" stroke-width="1.5" opacity=".5"/><path d="M20 6c-6 0-10 5-10 11 0 7 4 13 10 16 6-3 10-9 10-16 0-6-4-11-10-11z" fill="none" stroke="#39f0d6" stroke-width="1.6"/><circle cx="16" cy="17" r="1.6" fill="#39f0d6"/><circle cx="24" cy="17" r="1.6" fill="#39f0d6"/><path d="M15 25q5 3 10 0" fill="none" stroke="#ff7a3d" stroke-width="1.6"/></svg>
-    <div><h1>LENSA<b>·TWIN</b></h1><p data-i="tag">Analisis penyampaian ucapan · digital twin wajah 3D</p></div>
+    <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#2ff3e0"/><stop offset=".5" stop-color="#8b7bff"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient></defs><circle cx="20" cy="20" r="18" fill="none" stroke="url(#lg)" stroke-width="1.5" opacity=".7"/><path d="M20 6c-6 0-10 5-10 11 0 7 4 13 10 16 6-3 10-9 10-16 0-6-4-11-10-11z" fill="none" stroke="url(#lg)" stroke-width="1.6"/><circle cx="16" cy="17" r="1.6" fill="#b6ff4a"/><circle cx="24" cy="17" r="1.6" fill="#b6ff4a"/><path d="M15 25q5 3 10 0" fill="none" stroke="#ff4fd8" stroke-width="1.6"/></svg>
+    <div><h1>LENSA·TWIN</h1><p data-i="tag">Analisis penyampaian ucapan · digital twin wajah 3D</p></div>
   </div>
   <div class="chips">
     <span class="chip" id="cModel"><i></i><span id="mTxt">Model AI</span></span>
@@ -77,53 +80,44 @@ header{grid-column:1/-1;grid-row:1;display:flex;gap:10px;align-items:center;just
 
 <div class="center" id="ctr">
   <div class="who"><span class="rec"></span><b id="whoN">DEMO</b> <span class="lab" id="whoT"></span></div>
-  <div class="ttl"><h2 data-i="arH">HOLOGRAM WAJAH · AR</h2><p><span id="trk" data-i="trkW">Menjejak…</span></p></div>
+  <div class="ttl"><h2 data-i="arH">HOLOGRAM WAJAH · AR</h2><p id="trk"></p></div>
   <div class="msg" id="msg"></div>
-  <div class="tag"><b id="tagN">DEMO</b><canvas id="wave"></canvas><span class="spk" id="spk1" data-i="silent">Senyap</span></div>
+  <div class="tag"><b id="tagN">DEMO</b><canvas id="wave"></canvas><span class="spk" id="spk1"></span></div>
 </div>
 
 <style>
 .left,.right{display:grid;gap:10px;align-content:start;overflow:auto;scrollbar-width:none}
-.left{grid-column:1;grid-row:2}.right{grid-column:3;grid-row:2}
-.card{padding:12px 14px}
-.card h3{font-size:13px;color:var(--mu);font-family:Inter;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;gap:6px}
-.sc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;text-align:center}.sc .lab{display:block;margin-top:4px}.ring{margin:0 auto}.ed{margin-top:10px}
-.ring{width:88px;height:88px;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring .num{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:30px}
-.ring small{font-size:12px;color:var(--mu);font-family:Inter}
-.ed{color:var(--cy);font-weight:600;font-size:13.5px;line-height:1.3}
-.bars{display:grid;gap:6px;margin-top:10px}
-.bar{display:grid;grid-template-columns:8.3em minmax(0,1fr) 2.2em;gap:7px;align-items:center;font-size:12.5px}
-.bar span:first-child{color:var(--mu)}
-.tr{height:6px;border-radius:9px;background:rgba(57,240,214,.1);overflow:hidden}
-.tr i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy2),var(--cy));border-radius:9px;transition:width .4s}
-.tr i.low{background:linear-gradient(90deg,#b44a1c,var(--or))}
-.bar b{font-family:var(--hd);text-align:right}
-.mini{padding:10px 10px 8px;overflow:hidden}
-.mini h3{padding:0 4px;font-size:13px;color:var(--mu);font-family:Inter;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;gap:6px}
-#tw{width:100%;height:180px;display:block;touch-action:none;cursor:grab;border-radius:10px;background:radial-gradient(70% 70% at 50% 45%,#0b3a46,#03141b)}
-.modes{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
-.modes button{min-height:34px;font-size:12px;padding:0 9px;flex:1}
-.pose{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
-.pose div{border:1px solid var(--ln);border-radius:9px;padding:5px 7px}
-.pose .lab{font-size:11.5px}.pose .num{font-size:16px;display:block}.num.w{color:var(--or)}
-.met{padding:9px 12px 6px}
-.met .h{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-.met .num{font-size:19px}.met .num small{font-size:11.5px;color:var(--mu);font-family:Inter;margin-left:3px}
-.met canvas{width:100%;height:30px;display:block;margin-top:3px}
+.left{grid-column:1;grid-row:2}.right{grid-column:3;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr))}
+.right .w2{grid-column:1/-1}
+.card{padding:10px 12px}
+.card h3{font-size:12.5px;color:var(--mu);font-family:Inter;font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.card h3 b{font-family:var(--hd);font-size:17px;color:var(--ink);font-weight:600}
+.card h3 b small{font-size:11px;color:var(--mu);font-family:Inter;margin-left:2px}
+canvas.cv{width:100%;display:block}
+.ed{font-weight:600;font-size:13px;line-height:1.3;margin-top:4px;color:var(--lm)}
+#stTop{font-size:12px;color:var(--mu);margin-top:3px}
+#tw{width:100%;height:170px;display:block;touch-action:none;cursor:grab;border-radius:10px;background:radial-gradient(70% 70% at 50% 45%,#241458,#060a1a)}
+.modes{display:flex;gap:5px;margin-top:8px}
+.modes button{min-height:34px;font-size:12px;padding:0 8px;flex:1}
+.pose3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;text-align:center}
+.pose3 .lab{font-size:11.5px}
+.lg{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--mu);margin-top:4px}.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 </style>
 <aside class="left">
-  <div class="gl card">
-    <h3 data-i="conf">Keyakinan penyampaian</h3>
-    <div class="sc">
-      <div><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(57,240,214,.12)" stroke-width="8"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#39f0d6" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg><div class="num"><span id="sc">—</span><small>/10</small></div></div><span class="lab" data-i="confS">Keyakinan</span></div>
-      <div><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,122,61,.14)" stroke-width="8"/><circle id="arc2" cx="50" cy="50" r="44" fill="none" stroke="#ff7a3d" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg><div class="num"><span id="st">—</span><small>%</small></div></div><span class="lab" data-i="stress">Isyarat tekanan</span></div>
+  <div class="gl card" style="--a:#2ff3e0;--b:#ff7a3d">
+    <h3 data-i="conf">Keyakinan & isyarat tekanan</h3>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">
+      <canvas class="cv" id="gConf" style="height:118px" aria-label="Keyakinan"></canvas>
+      <canvas class="cv" id="gStress" style="height:118px" aria-label="Isyarat tekanan"></canvas>
     </div>
     <div class="ed" id="ed">—</div>
-    <div class="lab" id="stTop" style="margin-top:4px"></div>
-    <div class="bars" id="bars"></div>
+    <div id="stTop"></div>
   </div>
-  <div class="gl mini">
+  <div class="gl card" style="--a:#8b7bff;--b:#2ff3e0">
+    <h3><span data-i="radar">Radar kemahiran penyampaian</span></h3>
+    <canvas class="cv" id="gRadar" style="height:200px"></canvas>
+  </div>
+  <div class="gl card" style="--a:#ff4fd8;--b:#8b7bff">
     <h3><span data-i="aTwin">Twin analisis 3D</span><span data-i="pts">478 titik</span></h3>
     <canvas id="tw"></canvas>
     <div class="modes" id="modes">
@@ -131,42 +125,73 @@ header{grid-column:1/-1;grid-row:1;display:flex;gap:10px;align-items:center;just
       <button data-m="wire" aria-pressed="false" data-i="mWire">Wayar</button>
       <button data-m="heat" aria-pressed="false" data-i="mHeat">Haba</button>
     </div>
-    <div class="pose">
-      <div><span class="lab" data-i="yaw">Pusingan</span><span class="num" id="tYaw">0°</span></div>
-      <div><span class="lab" data-i="pit">Dongak</span><span class="num" id="tPit">0°</span></div>
-      <div><span class="lab" data-i="rol">Condong</span><span class="num" id="tRol">0°</span></div>
-      <div><span class="lab" data-i="gaze">Mata</span><span class="num" id="tGaz">—</span></div>
-    </div>
   </div>
 </aside>
-<aside class="right" id="mets"></aside>
+
+<aside class="right">
+  <div class="gl card w2" style="--a:#3db8ff;--b:#ff4fd8">
+    <h3><span data-i="spec">Spektrum suara</span><b id="vDb">—<small>dBFS</small></b></h3>
+    <canvas class="cv" id="gSpec" style="height:62px"></canvas>
+  </div>
+  <div class="gl card w2" style="--a:#8b7bff;--b:#b6ff4a">
+    <h3><span data-i="f0">Nada suara</span><b id="vF0">—<small>Hz</small></b></h3>
+    <canvas class="cv" id="gF0" style="height:52px"></canvas>
+  </div>
+  <div class="gl card w2" style="--a:#ffc53d;--b:#2ff3e0">
+    <h3><span data-i="poseH">Pose kepala</span></h3>
+    <div class="pose3">
+      <div><canvas class="cv" id="gYaw" style="height:70px"></canvas><span class="lab" data-i="yaw">Pusing</span></div>
+      <div><canvas class="cv" id="gPit" style="height:70px"></canvas><span class="lab" data-i="pit">Dongak</span></div>
+      <div><canvas class="cv" id="gRol" style="height:70px"></canvas><span class="lab" data-i="rol">Condong</span></div>
+    </div>
+  </div>
+  <div class="gl card" style="--a:#2ff3e0;--b:#ff4fd8">
+    <h3><span data-i="ec">Kontak mata</span></h3>
+    <canvas class="cv" id="gEc" style="height:96px"></canvas>
+  </div>
+  <div class="gl card" style="--a:#ff4fd8;--b:#ffc53d">
+    <h3><span data-i="talk">Masa bercakap</span></h3>
+    <canvas class="cv" id="gTalk" style="height:96px"></canvas>
+  </div>
+  <div class="gl card w2" style="--a:#b6ff4a;--b:#ff7a3d">
+    <h3><span data-i="eyelip">Bukaan mata & bibir</span><b><span id="vEye">—</span><small>px</small> · <span id="vLip">—</span><small>px</small></b></h3>
+    <canvas class="cv" id="gEL" style="height:56px"></canvas>
+    <div class="lg"><span><i style="background:#b6ff4a"></i><span data-i="eye">Mata</span></span><span><i style="background:#ff4fd8"></i><span data-i="lip">Bibir</span></span></div>
+  </div>
+  <div class="gl card w2" style="--a:#ff7a3d;--b:#8b7bff">
+    <h3><span data-i="blink">Kadar kelipan</span><span class="lab" data-i="blinkN">normal 8–25/min</span></h3>
+    <canvas class="cv" id="gBlink" style="height:80px"></canvas>
+  </div>
+</aside>
 
 <style>
 .dock{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px}
 .src,.act{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#camSel{max-width:180px;min-height:44px;font-size:13px}
 .tlw{display:grid;gap:3px}
 .tlw .h{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mu)}
 #tl{width:100%;height:54px;display:block;cursor:pointer}
-.go{background:var(--cy);color:#022;border-color:var(--cy);font-weight:600}
-@media(max-width:1100px){.dock{grid-template-columns:minmax(0,1fr) auto}.tlw{grid-column:1/-1;grid-row:2}}
+.go{background:linear-gradient(90deg,#2ff3e0,#8b7bff);color:#0a0a20;border:0;font-weight:700}
+@media(max-width:1180px){.dock{grid-template-columns:minmax(0,1fr) auto}.tlw{grid-column:1/-1;grid-row:2}}
 @media(max-width:900px){
   .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 66vh auto auto auto;height:auto}
   #stage{grid-row:2;grid-column:1;margin:0 -12px}
   header{grid-row:1}.center{grid-column:1;grid-row:2;margin:10px 0}
-  .dock{grid-row:3}.left{grid-row:4;grid-column:1;overflow:visible}.right{grid-row:5;grid-column:1;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+  .dock{grid-row:3}.left{grid-row:4;grid-column:1;overflow:visible}.right{grid-row:5;grid-column:1;overflow:visible}
   .ttl{top:24px;right:auto;left:0;text-align:left}
 }
-@media(max-width:600px){.dock{grid-template-columns:minmax(0,1fr)}.tlw{grid-row:auto}.src,.act{flex-wrap:nowrap}.src button,.act button{flex:1;padding:0 8px}}
+@media(max-width:600px){.dock{grid-template-columns:minmax(0,1fr)}.tlw{grid-row:auto}.src,.act{flex-wrap:wrap}.src button,.act button{flex:1;padding:0 8px}#camSel{max-width:none;flex:1 1 100%}}
 </style>
-<div class="gl dock">
+<div class="gl dock" style="--a:#8b7bff;--b:#2ff3e0">
   <div class="src">
     <button id="bCam" aria-pressed="false" data-i="cam">Kamera</button>
+    <select id="camSel" aria-label="Pilih kamera / Choose camera" hidden></select>
     <button id="bVid" aria-pressed="false" data-i="vid">Pilih video</button>
     <button id="bDemo" aria-pressed="true" data-i="demo">Demo</button>
     <input type="file" id="file" accept="video/*" hidden>
   </div>
   <div class="tlw">
-    <div class="h"><span data-i="tl">Garis masa keyakinan · tekan untuk lompat</span><span id="vt">00:00</span></div>
+    <div class="h"><span data-i="tl">Garis masa</span><span id="vt">00:00</span></div>
     <canvas id="tl"></canvas>
   </div>
   <div class="act">
@@ -178,16 +203,16 @@ header{grid-column:1/-1;grid-row:1;display:flex;gap:10px;align-items:center;just
 </div>
 
 <style>
-.modal{position:fixed;inset:0;z-index:10;background:rgba(1,8,11,.7);display:none;place-items:center;padding:16px}
+.modal{position:fixed;inset:0;z-index:10;background:rgba(3,4,14,.7);display:none;place-items:center;padding:16px}
 .modal.on{display:grid}
-.mbox{width:min(920px,100%);max-height:92vh;overflow:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;background:#051c25}
+.mbox{width:min(920px,100%);max-height:92vh;overflow:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;background:#0b1030}
 .mbox h2{font-size:20px;margin-bottom:10px}
 @media(max-width:760px){.mbox{grid-template-columns:minmax(0,1fr)}}
 .ins{display:grid;gap:7px;margin:0;padding:0;list-style:none}
-.ins li{padding:8px 11px;border-radius:10px;background:#03141b;border-left:3px solid var(--cy)}.ins li.w{border-left-color:var(--or)}
+.ins li{padding:8px 11px;border-radius:10px;background:#060a1a;border-left:3px solid var(--cy)}.ins li.w{border-left-color:var(--or)}
 .fld{display:grid;gap:4px;margin-bottom:9px}
-.fld input{background:#03141b;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-size:16px}
-#repT{white-space:pre-wrap;background:#03141b;border:1px solid var(--ln);border-radius:10px;padding:11px;font-size:12.5px;max-height:240px;overflow:auto;margin:10px 0 0}
+.fld input{background:#060a1a;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-size:16px}
+#repT{white-space:pre-wrap;background:#060a1a;border:1px solid var(--ln);border-radius:10px;padding:11px;font-size:12.5px;max-height:240px;overflow:auto;margin:10px 0 0}
 .note{font-size:12.5px;color:var(--mu);margin-top:12px}
 .x{position:sticky;top:0;float:right}
 </style>
@@ -196,7 +221,7 @@ header{grid-column:1/-1;grid-row:1;display:flex;gap:10px;align-items:center;just
     <div>
       <h2 id="mh" data-i="find">Dapatan & cadangan</h2>
       <ul class="ins" id="ins"></ul>
-      <p class="note" data-i="note">LENSA·TWIN mengukur cara seseorang menyampaikan (suara, pandangan, gerak kepala, ekspresi), bukan sama ada kata-katanya benar. Tiada sistem AI yang boleh mengesan tipu dengan boleh dipercayai — gunakan skor ini untuk latihan pembentangan, bukan untuk menilai kejujuran.</p>
+      <p class="note" data-i="note">LENSA·TWIN mengukur cara seseorang menyampaikan, bukan sama ada kata-katanya benar.</p>
     </div>
     <div>
       <button class="x" id="mClose" aria-label="Tutup / Close">✕</button>
@@ -217,52 +242,54 @@ const $=i=>document.getElementById(i);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const fmt=s=>{s=Math.max(0,s|0);return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const chip=(id,c)=>{$(id).className='chip '+(c||'')};
+const C={cy:'#2ff3e0',pk:'#ff4fd8',vi:'#8b7bff',lm:'#b6ff4a',am:'#ffc53d',or:'#ff7a3d',bl:'#3db8ff',mu:'#a2a8cf',ink:'#eef1ff'};
 
 /* ---------- bilingual ---------- */
 const T={
-ms:{tag:'Analisis penyampaian ucapan · digital twin wajah 3D',mIdle:'Model AI',mLoad:'Memuatkan model…',mOk:'Model AI · 478 titik',mFail:'Model gagal dimuat',sim:'data simulasi',live:'video',camLive:'kamera langsung',arH:'HOLOGRAM WAJAH · AR',trkW:'Menjejak…',trkOk:'Wajah dikunci · 478 titik',trkNo:'Mencari wajah…',trkDemo:'Model wajah demo',aTwin:'Twin analisis 3D',pts:'478 titik',mHolo:'Hologram',mWire:'Wayar',mHeat:'Haba',speaking:'Bercakap',silent:'Senyap',conf:'Keyakinan & isyarat tekanan',confS:'Keyakinan',stress:'Isyarat tekanan',stressN:'Berbanding baseline anda · tanda tekanan, bukan tanda menipu',cue:{blink:'kelipan meningkat',pitch:'nada naik',gaze:'pandangan lari',fid:'kepala gelisah'},cueTop:'Penyumbang utama',calib:'Menentukur baseline…',yaw:'Pusing',pit:'Dongak',rol:'Condong',gaze:'Mata',fwd:'Depan',away:'Lari',cam:'Kamera',vid:'Pilih video',demo:'Demo',tl:'Garis masa: keyakinan (biru) · tekanan (oren) · tekan untuk lompat',rep:'Laporan',find:'Dapatan & cadangan',repH:'Laporan analisis',spk:'Nama penceramah',ctx:'Konteks',spkP:'cth. Pelajar FYP – Kumpulan 3',ctxP:'cth. Pembentangan projek akhir',copy:'Salin laporan',dl:'Muat turun .txt',copied:'Disalin',copyFail:'Pilih teks dan salin secara manual',
+ms:{tag:'Analisis penyampaian ucapan · digital twin wajah 3D',mIdle:'Model AI',mLoad:'Memuatkan model…',mOk:'Model AI · 478 titik',mFail:'Model gagal dimuat',sim:'data simulasi',live:'video',camLive:'kamera langsung',arH:'HOLOGRAM WAJAH · AR',trkW:'Menjejak…',trkOk:'Wajah dikunci · 478 titik',trkNo:'Mencari wajah…',trkDemo:'Model wajah demo',aTwin:'Twin analisis 3D',pts:'478 titik',mHolo:'Hologram',mWire:'Wayar',mHeat:'Haba',speaking:'Bercakap',silent:'Senyap',
+conf:'Keyakinan & isyarat tekanan',confS:'KEYAKINAN',stressS:'TEKANAN',radar:'Radar kemahiran penyampaian',spec:'Spektrum suara',f0:'Nada suara',poseH:'Pose kepala',yaw:'Pusing',pit:'Dongak',rol:'Condong',ec:'Kontak mata',talk:'Masa bercakap',eyelip:'Bukaan mata & bibir',eye:'Mata',lip:'Bibir',blink:'Kadar kelipan',blinkN:'normal 8–25/min',front:'depan',away:'lari',talkL:'cakap',quiet:'senyap',
+stressN:'Berbanding baseline anda · tanda tekanan, bukan tanda menipu',cue:{blink:'kelipan meningkat',pitch:'nada naik',gaze:'pandangan lari',fid:'kepala gelisah'},cueTop:'Penyumbang utama',calib:'Menentukur baseline…',
+cam:'Kamera',vid:'Pilih video',demo:'Demo',tl:'Garis masa: keyakinan (biru) · tekanan (merah jambu) · tekan untuk lompat',rep:'Laporan',find:'Dapatan & cadangan',repH:'Laporan analisis',spk:'Nama penceramah',ctx:'Konteks',spkP:'cth. Pelajar FYP – Kumpulan 3',ctxP:'cth. Pembentangan projek akhir',copy:'Salin laporan',dl:'Muat turun .txt',copied:'Disalin',copyFail:'Pilih teks dan salin secara manual',
 cEye:'BUKAAN MATA',cLip:'BUKAAN BIBIR',cHead:'POSE KEPALA',
 note:'LENSA·TWIN mengukur cara seseorang menyampaikan (suara, pandangan, gerak kepala, ekspresi), bukan sama ada kata-katanya benar. Tiada sistem AI yang boleh mengesan tipu dengan boleh dipercayai — gunakan skor ini untuk latihan pembentangan, bukan untuk menilai kejujuran.',
-camErr:'Kamera tidak dapat dibuka di sini. Benarkan akses kamera, atau buka versi GitHub Pages (https).',noFace:'Wajah tidak dikesan',wait:'Menunggu suara & wajah…',
+camErr:'Kamera tidak dapat dibuka. Benarkan akses kamera dalam pelayar, atau buka versi GitHub Pages (https).',noFaceHelp:'Wajah belum dikesan. Hadap kamera dengan cahaya di depan muka. Jika gambar kelabu, tukar kamera dalam senarai (kamera IR laptop tidak berwarna).',noFace:'Wajah tidak dikesan',wait:'Menunggu suara & wajah…',
 good:'Penyampaian yakin dan stabil',ok:'Penyampaian baik, ada ruang penambahbaikan',weak:'Penyampaian kurang konsisten',
-sub:{vol:'Kestabilan suara',pitch:'Variasi nada',eye:'Kontak mata',head:'Kestabilan kepala',expr:'Artikulasi',blink:'Kadar kelipan'},
-met:{db:'Aras audio',f0:'Nada suara',eye:'Bukaan mata',lip:'Bukaan bibir',roll:'Kecondongan',yaw:'Pusingan kepala',gaze:'Kontak mata',blink:'Kadar kelipan'},
+sub:{vol:'Suara',pitch:'Nada',eye:'Kontak mata',head:'Kepala',expr:'Artikulasi',blink:'Kelipan'},
+subL:{vol:'Kestabilan suara',pitch:'Variasi nada',eye:'Kontak mata',head:'Kestabilan kepala',expr:'Artikulasi',blink:'Kadar kelipan'},
 tip:{vol:'Kawal aras suara supaya lebih sekata',pitch:'Suara agak mendatar — variasikan nada',eye:'Tingkatkan kontak mata dengan audiens/kamera',head:'Gerakan kepala agak banyak — tenangkan postur',expr:'Buka mulut lebih jelas semasa menyebut',blink:'Kadar kelipan di luar julat biasa'},
 strong:'kekuatan penyampaian',lowAt:(t,s)=>`Skor terendah pada ${t} (${s}). Tekan garis masa untuk semak bahagian itu.`,start:'Mulakan kamera, pilih video atau lihat demo untuk mengumpul dapatan.',
 r:{t:'LAPORAN LENSA·TWIN',spk:'Penceramah',ctx:'Konteks',dur:'Tempoh',src:'Sumber',conf:'Keyakinan penyampaian',stress:'Isyarat tekanan',stressN:'(tanda gemuruh/tekanan, bukan pengesan tipu)',peak:'puncak',talk:'Masa bercakap',ec:'Kontak mata',bl:'Kadar kelipan',f0:'Nada purata',sug:'Cadangan',keep:'Kekalkan gaya penyampaian semasa.',n:'Nota: skor mengukur cara penyampaian, bukan kejujuran kandungan.',srcN:{demo:'Demo (data simulasi)',file:'Video',cam:'Kamera langsung'}}},
-en:{tag:'Speech delivery analysis · 3D face digital twin',mIdle:'AI model',mLoad:'Loading model…',mOk:'AI model · 478 points',mFail:'Model failed to load',sim:'simulated data',live:'video',camLive:'live camera',arH:'FACE HOLOGRAM · AR',trkW:'Tracking…',trkOk:'Face locked · 478 points',trkNo:'Looking for a face…',trkDemo:'Demo face model',aTwin:'3D analysis twin',pts:'478 points',mHolo:'Hologram',mWire:'Wireframe',mHeat:'Heat',speaking:'Speaking',silent:'Silent',conf:'Confidence & stress cues',confS:'Confidence',stress:'Stress cues',stressN:'Against your own baseline · signs of pressure, not of lying',cue:{blink:'more blinking',pitch:'pitch rising',gaze:'gaze averted',fid:'restless head'},cueTop:'Main contributor',calib:'Calibrating baseline…',yaw:'Turn',pit:'Pitch',rol:'Tilt',gaze:'Eyes',fwd:'Front',away:'Away',cam:'Camera',vid:'Choose video',demo:'Demo',tl:'Timeline: confidence (cyan) · stress (orange) · tap to jump',rep:'Report',find:'Findings & suggestions',repH:'Analysis report',spk:'Speaker name',ctx:'Context',spkP:'e.g. FYP student – Group 3',ctxP:'e.g. Final project presentation',copy:'Copy report',dl:'Download .txt',copied:'Copied',copyFail:'Select the text and copy it manually',
+en:{tag:'Speech delivery analysis · 3D face digital twin',mIdle:'AI model',mLoad:'Loading model…',mOk:'AI model · 478 points',mFail:'Model failed to load',sim:'simulated data',live:'video',camLive:'live camera',arH:'FACE HOLOGRAM · AR',trkW:'Tracking…',trkOk:'Face locked · 478 points',trkNo:'Looking for a face…',trkDemo:'Demo face model',aTwin:'3D analysis twin',pts:'478 points',mHolo:'Hologram',mWire:'Wireframe',mHeat:'Heat',speaking:'Speaking',silent:'Silent',
+conf:'Confidence & stress cues',confS:'CONFIDENCE',stressS:'STRESS',radar:'Delivery skills radar',spec:'Voice spectrum',f0:'Voice pitch',poseH:'Head pose',yaw:'Turn',pit:'Pitch',rol:'Tilt',ec:'Eye contact',talk:'Speaking time',eyelip:'Eye & lip opening',eye:'Eyes',lip:'Lips',blink:'Blink rate',blinkN:'normal 8–25/min',front:'front',away:'away',talkL:'talk',quiet:'quiet',
+stressN:'Against your own baseline · signs of pressure, not of lying',cue:{blink:'more blinking',pitch:'pitch rising',gaze:'gaze averted',fid:'restless head'},cueTop:'Main contributor',calib:'Calibrating baseline…',
+cam:'Camera',vid:'Choose video',demo:'Demo',tl:'Timeline: confidence (cyan) · stress (pink) · tap to jump',rep:'Report',find:'Findings & suggestions',repH:'Analysis report',spk:'Speaker name',ctx:'Context',spkP:'e.g. FYP student – Group 3',ctxP:'e.g. Final project presentation',copy:'Copy report',dl:'Download .txt',copied:'Copied',copyFail:'Select the text and copy it manually',
 cEye:'EYE OPENING',cLip:'LIP OPENING',cHead:'HEAD POSE',
 note:'LENSA·TWIN measures how someone delivers (voice, gaze, head movement, expression), not whether their words are true. No AI system can reliably detect lying — use this score for presentation practice, not to judge honesty.',
-camErr:'The camera cannot open here. Allow camera access, or open the GitHub Pages (https) version.',noFace:'No face detected',wait:'Waiting for voice & face…',
+camErr:'The camera could not open. Allow camera access in the browser, or open the GitHub Pages (https) version.',noFaceHelp:'No face yet. Face the camera with light in front of you. If the picture is grey, pick another camera in the list (laptop IR cameras have no colour).',noFace:'No face detected',wait:'Waiting for voice & face…',
 good:'Confident, steady delivery',ok:'Good delivery, room to improve',weak:'Inconsistent delivery',
-sub:{vol:'Voice steadiness',pitch:'Pitch variety',eye:'Eye contact',head:'Head stability',expr:'Articulation',blink:'Blink rate'},
-met:{db:'Audio level',f0:'Voice pitch',eye:'Eye opening',lip:'Lip opening',roll:'Head tilt',yaw:'Head turn',gaze:'Eye contact',blink:'Blink rate'},
+sub:{vol:'Voice',pitch:'Pitch',eye:'Eye contact',head:'Head',expr:'Articulation',blink:'Blinks'},
+subL:{vol:'Voice steadiness',pitch:'Pitch variety',eye:'Eye contact',head:'Head stability',expr:'Articulation',blink:'Blink rate'},
 tip:{vol:'Keep your voice level more even',pitch:'Voice is rather flat — vary your pitch',eye:'Make more eye contact with the audience/camera',head:'Lots of head movement — settle your posture',expr:'Open your mouth more clearly when speaking',blink:'Blink rate is outside the usual range'},
 strong:'a delivery strength',lowAt:(t,s)=>`Lowest score at ${t} (${s}). Tap the timeline to review that part.`,start:'Start the camera, choose a video or watch the demo to collect findings.',
 r:{t:'LENSA·TWIN REPORT',spk:'Speaker',ctx:'Context',dur:'Duration',src:'Source',conf:'Delivery confidence',stress:'Stress cues',stressN:'(signs of nerves/pressure, not a lie detector)',peak:'peak',talk:'Speaking time',ec:'Eye contact',bl:'Blink rate',f0:'Average pitch',sug:'Suggestions',keep:'Keep your current delivery style.',n:'Note: the score measures delivery, not the truth of the content.',srcN:{demo:'Demo (simulated data)',file:'Video',cam:'Live camera'}}}};
 let lang='ms';try{lang=localStorage.getItem('lensaLang')||'ms'}catch(e){}
 const t_=k=>T[lang][k];
-
-/* ---------- panels ---------- */
-const MET=[{k:'db',u:'dBFS',lo:-60,hi:0},{k:'f0',u:'Hz',lo:60,hi:320},{k:'eye',u:'px',lo:0,hi:null},{k:'lip',u:'px',lo:0,hi:null},{k:'roll',u:'°',lo:-20,hi:20},{k:'yaw',u:'°',lo:-40,hi:40},{k:'gaze',u:'%',lo:0,hi:100},{k:'blink',u:'/min',lo:0,hi:50}];
-$('mets').innerHTML=MET.map(m=>`<div class="gl met"><div class="h"><span class="lab" id="mn_${m.k}"></span><span class="num" id="v_${m.k}">—<small>${m.u}</small></span></div><canvas id="s_${m.k}"></canvas></div>`).join('');
 const SUB=['vol','pitch','eye','head','expr','blink'];
-$('bars').innerHTML=SUB.map(k=>`<div class="bar"><span id="bn_${k}"></span><span class="tr"><i id="b_${k}"></i></span><b id="bv_${k}">—</b></div>`).join('');
 
 /* ---------- state ---------- */
-let src='demo',running=true,camStart=0,stream=null,mirror=false,fmStatus=null,trkKey='trkDemo',speakNow=false;
-let samples=[],ring={},lastSampleT=-1,lm=null,faceOk=false,lastFace=-9,blinkTimes=[],eyeBase=null,inBlink=false,emaScore=null,lastSub={};
-MET.forEach(m=>ring[m.k]=[]);
+let src='demo',running=true,camStart=0,stream=null,mirror=false,fmStatus=null,trkKey='trkDemo',speakNow=false,noFaceSince=0;
+let samples=[],lastSampleT=-1,lm=null,faceOk=false,lastFace=-9,blinkTimes=[],eyeBase=null,inBlink=false,emaScore=null,lastSub={};
+const H={f0:[],eye:[],lip:[]};
 const pose={yaw:0,pit:0,rol:0,gx:0,eye:0,eyeN:0,lip:0};
+let cur={db:-90,f0:0,ec:null,talk:null,blink:0};
 const bg=$('bg'),ov=$('ov');
-const wave=new Float32Array(160);let wi=0;
+const wave=new Float32Array(160);let wi=0;const spec=new Float32Array(48);
 
 function applyLang(){
   document.documentElement.lang=lang;
   document.querySelectorAll('[data-i]').forEach(e=>{const v=T[lang][e.dataset.i];if(typeof v==='string')e.textContent=v});
   document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=T[lang][e.dataset.ip]);
   $('lMs').setAttribute('aria-pressed',lang==='ms');$('lEn').setAttribute('aria-pressed',lang==='en');
-  SUB.forEach(k=>$('bn_'+k).textContent=T[lang].sub[k]);MET.forEach(m=>$('mn_'+m.k).textContent=T[lang].met[m.k]);
   $('mTxt').textContent=t_(fmStatus||'mIdle');$('whoT').textContent=t_(src==='demo'?'sim':src==='cam'?'camLive':'live');
   $('trk').textContent=t_(trkKey);$('spk1').textContent=t_(speakNow?'speaking':'silent');
   paintScore();renderReport();
@@ -271,36 +298,44 @@ const setLang=l=>{lang=l;try{localStorage.setItem('lensaLang',l)}catch(e){}apply
 $('lMs').onclick=()=>setLang('ms');$('lEn').onclick=()=>setLang('en');
 
 /* ---------- audio ---------- */
-let actx,an,gain,elSrc,micSrc,buf;
-function ensureAudio(){if(actx)return;try{actx=new (window.AudioContext||window.webkitAudioContext)();an=actx.createAnalyser();an.fftSize=2048;gain=actx.createGain();gain.connect(actx.destination);buf=new Float32Array(an.fftSize)}catch(e){}}
+let actx,an,gain,elSrc,micSrc,buf,fbuf;
+function ensureAudio(){if(actx)return;try{actx=new (window.AudioContext||window.webkitAudioContext)();an=actx.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=.6;gain=actx.createGain();gain.connect(actx.destination);buf=new Float32Array(an.fftSize);fbuf=new Uint8Array(an.frequencyBinCount)}catch(e){}}
 function routeFile(){ensureAudio();if(!actx)return;try{micSrc&&micSrc.disconnect();if(!elSrc)elSrc=actx.createMediaElementSource(bg);elSrc.disconnect();elSrc.connect(an);an.disconnect();an.connect(gain);chip('cAudio','on')}catch(e){}}
 function routeMic(s){ensureAudio();if(!actx)return;try{elSrc&&elSrc.disconnect();an.disconnect();micSrc=actx.createMediaStreamSource(s);micSrc.connect(an);chip('cAudio',s.getAudioTracks().length?'on':'')}catch(e){}}
 function readAudio(){
   if(!an||src==='demo')return{db:-90,f0:0};
   an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];
-  const db=20*Math.log10(Math.sqrt(s/buf.length)+1e-9);return{db,f0:db>-42?pitch(buf,actx.sampleRate):0};
+  an.getByteFrequencyData(fbuf);const sr=actx.sampleRate,bin=sr/an.fftSize;
+  for(let k=0;k<spec.length;k++){const f1=80*Math.pow(8000/80,k/spec.length),f2=80*Math.pow(8000/80,(k+1)/spec.length);let m=0;for(let b=f1/bin|0;b<=f2/bin;b++)m=Math.max(m,fbuf[b]||0);spec[k]=spec[k]*.5+m/255*.5}
+  const db=20*Math.log10(Math.sqrt(s/buf.length)+1e-9);return{db,f0:db>-42?pitch(buf,sr):0};
 }
 function pitch(b,sr){const n=b.length/2,minL=sr/380|0,maxL=sr/70|0;let best=0,bl=0;
   for(let l=minL;l<=maxL;l++){let c=0,e1=0,e2=0;for(let i=0;i<n;i+=2){c+=b[i]*b[i+l];e1+=b[i]*b[i];e2+=b[i+l]*b[i+l]}const r=c/Math.sqrt(e1*e2+1e-12);if(r>best){best=r;bl=l}}
   return best>.55?sr/bl:0}
 
 /* ---------- face model ---------- */
-let fm=null,fmBusy=false,fmReady=false;
+let fm=null,fmBusy=false,fmReady=false,fmErr=0;
+const fcan=document.createElement('canvas'),fctx=fcan.getContext('2d');
 function setFM(s,c){fmStatus=s;chip('cModel',c);$('mTxt').textContent=t_(s)}
 function loadFM(){
   if(fm)return;setFM('mLoad','wait');
   const s=document.createElement('script');s.src='mp/face_mesh.js';
   s.onload=()=>{try{
     fm=new FaceMesh({locateFile:f=>'mp/'+f+(/\.(binarypb|data)$/.test(f)?'.txt':'')});
-    fm.setOptions({maxNumFaces:1,refineLandmarks:true,minDetectionConfidence:.5,minTrackingConfidence:.5});
+    fm.setOptions({maxNumFaces:1,refineLandmarks:true,minDetectionConfidence:.35,minTrackingConfidence:.4});
     fm.onResults(onFace);
     fm.initialize().then(()=>{fmReady=true;setFM('mOk','on')}).catch(()=>setFM('mFail',''));
   }catch(e){setFM('mFail','')}};
   s.onerror=()=>setFM('mFail','');document.head.appendChild(s);
 }
+// Send a downscaled copy of each frame: steadier on laptop webcams and faster everywhere
+function frameForModel(){
+  const vw=bg.videoWidth,vh=bg.videoHeight;if(!vw)return null;
+  const w=Math.min(640,vw),h=Math.round(vh*w/vw);if(fcan.width!==w){fcan.width=w;fcan.height=h}
+  fctx.drawImage(bg,0,0,w,h);return fcan;
+}
 const N=478,NB=468;
-const raw=new Float32Array(N*3);   // latest landmarks in video pixels (x,y,z)
-const sm=new Float32Array(N*3);let smInit=false;  // smoothed
+const raw=new Float32Array(N*3),sm=new Float32Array(N*3);let smInit=false;
 const d2=(a,b,W,H)=>Math.hypot((a.x-b.x)*W,(a.y-b.y)*H);
 function onFace(r){
   const L=r.multiFaceLandmarks&&r.multiFaceLandmarks[0];faceOk=!!L;if(!L)return;lm=L;lastFace=performance.now();
@@ -311,7 +346,7 @@ function onFace(r){
   if(L.length>473)pose.gx=((P(468).x-P(33).x)/(P(133).x-P(33).x)-.5+(P(473).x-P(362).x)/(P(263).x-P(362).x)-.5)/2;
   pose.eye=(d2(P(159),P(145),W,H)+d2(P(386),P(374),W,H))/2;pose.eyeN=pose.eye/d2(P(234),P(454),W,H);pose.lip=d2(P(13),P(14),W,H);
   const n=Math.min(N,L.length);for(let i=0;i<n;i++){raw[i*3]=L[i].x*W;raw[i*3+1]=L[i].y*H;raw[i*3+2]=L[i].z*W}
-  if(n<N)for(let i=n;i<N;i++){raw[i*3]=raw[33*3];raw[i*3+1]=raw[33*3+1];raw[i*3+2]=raw[33*3+2]}
+  for(let i=n;i<N;i++){raw[i*3]=raw[33*3];raw[i*3+1]=raw[33*3+1];raw[i*3+2]=raw[33*3+2]}
   if(!smInit){sm.set(raw);smInit=true}
 }
 
@@ -339,19 +374,19 @@ function subScores(win,t){
 const W8={vol:.2,pitch:.15,eye:.22,head:.15,expr:.13,blink:.15};
 const overall=o=>{let s=0,w=0;for(const k in o){s+=o[k]*W8[k];w+=W8[k]}return w?s/w:null};
 const blinkRate=t=>blinkTimes.filter(b=>b>t-30&&b<=t).length*60/Math.min(30,Math.max(5,t));
-let stress=null,stCues={},base0=null;
+let stress=null,stCues={},base0=null,stAcc=[];
 function stressCalc(win,t){
   const fc=win.filter(s=>s.face);if(fc.length<10)return;
   const ec=mean(fc.map(s=>s.ec?1:0));
   let j=0;for(let i=1;i<fc.length;i++)j+=Math.abs(fc[i].yaw-fc[i-1].yaw)+Math.abs(fc[i].pit-fc[i-1].pit)+Math.abs(fc[i].roll-fc[i-1].roll);j/=fc.length;
   const f=win.filter(s=>s.speak&&s.f0>0).map(s=>s.f0),f0=f.length>3?mean(f):null,br=blinkRate(t);
-  // personal baseline from the first ~20 s, then slowly adapting
-  if(!base0){if(t<20){(stressCalc.acc=stressCalc.acc||[]).push({ec,j,f0,br});if(t<8)return}
-    const A=stressCalc.acc||[];base0={j:mean(A.map(x=>x.j)),br:Math.max(10,mean(A.map(x=>x.br))),f0:mean(A.map(x=>x.f0).filter(x=>x))||null}}
+  if(!base0){if(t<20){stAcc.push({j,f0,br});if(t<8)return}
+    base0={j:mean(stAcc.map(x=>x.j)),br:Math.max(10,mean(stAcc.map(x=>x.br))),f0:mean(stAcc.map(x=>x.f0).filter(x=>x))||null}}
   const c={blink:clamp((br-base0.br)/(base0.br*.8),0,1),pitch:f0&&base0.f0?clamp((f0-base0.f0)/(base0.f0*.18),0,1):0,gaze:clamp((1-ec-.15)/.6,0,1),fid:clamp((j-Math.max(.5,base0.j))/2.5,0,1)};
   const v=100*(.25*c.blink+.2*c.pitch+.35*c.gaze+.2*c.fid);
   stress=stress==null?v:stress*.9+v*.1;stCues=c;
 }
+const push=(a,v,n)=>{a.push(v);if(a.length>n)a.shift()};
 function takeSample(t,a){
   const face=src==='demo'?true:faceOk,s={t,db:a.db,f0:a.f0,speak:a.db>-42,face};
   speakNow=s.speak;
@@ -364,9 +399,11 @@ function takeSample(t,a){
   if(o!=null){emaScore=emaScore==null?o:emaScore*.85+o*.15;s.score=emaScore;lastSub=sub}
   stressCalc(win,t);if(stress!=null)s.stress=stress;
   samples.push(s);if(samples.length>6000)samples.shift();
-  const fw=win.filter(x=>x.face),vals={db:a.db<-90?null:a.db,f0:a.f0||null,eye:face?s.eye:null,lip:face?s.lip:null,roll:face?s.roll:null,yaw:face?s.yaw:null,gaze:fw.length?mean(fw.map(x=>x.ec?100:0)):null,blink:blinkRate(t)};
-  MET.forEach(m=>{const r=ring[m.k],v=vals[m.k];r.push(v);if(r.length>120)r.shift();
-    $('v_'+m.k).firstChild.textContent=v==null||isNaN(v)?'—':(Math.abs(v)<10&&m.k!=='blink'?v.toFixed(1):Math.round(v))});
+  const fw=win.filter(x=>x.face),l30=samples.filter(x=>x.t>t-30);
+  cur={db:a.db,f0:a.f0,ec:fw.length?mean(fw.map(x=>x.ec?1:0)):null,talk:l30.length?mean(l30.map(x=>x.speak?1:0)):null,blink:blinkRate(t)};
+  push(H.f0,a.f0||null,90);push(H.eye,face?s.eye:null,36);push(H.lip,face?s.lip:null,36);
+  $('vDb').firstChild.textContent=a.db<-90?'—':Math.round(a.db);$('vF0').firstChild.textContent=a.f0?Math.round(a.f0):'—';
+  $('vEye').textContent=face?s.eye.toFixed(1):'—';$('vLip').textContent=face?s.lip.toFixed(1):'—';
   $('spk1').className='spk'+(s.speak?' on':'');$('spk1').textContent=t_(s.speak?'speaking':'silent');
   paintScore();
 }
@@ -376,46 +413,133 @@ function editorial(sc,o){
   if(sc>=8.2&&wv>=6.5)return t_('good');if(wk&&wv<6)return T[lang].tip[wk];return sc>=6.5?t_('ok'):t_('weak');
 }
 function paintScore(){
-  const sc=emaScore;$('sc').textContent=sc==null?'—':sc.toFixed(1);
-  $('arc').style.strokeDashoffset=sc==null?276.5:276.5*(1-sc/10);$('arc').style.stroke=sc!=null&&sc<6?'#ff7a3d':'#39f0d6';
-  SUB.forEach(k=>{const v=lastSub[k];$('b_'+k).style.width=v==null?'0':v*10+'%';$('b_'+k).className=v!=null&&v<6?'low':'';$('bv_'+k).textContent=v==null?'—':v.toFixed(1)});
-  $('ed').textContent=editorial(sc,lastSub);
-  $('st').textContent=stress==null?'—':Math.round(stress);$('arc2').style.strokeDashoffset=stress==null?276.5:276.5*(1-stress/100);
+  $('ed').textContent=editorial(emaScore,lastSub);
   let top=null,tv=.15;for(const k in stCues)if(stCues[k]>tv){tv=stCues[k];top=k}
   $('stTop').textContent=stress==null?(samples.length?t_('calib'):''):(top?t_('cueTop')+': '+T[lang].cue[top]+' · ':'')+t_('stressN');
 }
 
-/* ---------- small charts ---------- */
+/* ---------- chart kit ---------- */
 function fit(c){const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return[g,w,h]}
-function spark(m){
-  const[g,w,h]=fit($('s_'+m.k)),r=ring[m.k],ok=r.filter(v=>v!=null&&!isNaN(v));if(ok.length<2)return;
-  let lo=m.lo,hi=m.hi;if(hi==null){lo=0;hi=Math.max(...ok)*1.3||1}
-  const Y=v=>h-2-(clamp(v,lo,hi)-lo)/(hi-lo)*(h-4);
-  g.lineWidth=1.5;g.strokeStyle='#39f0d6';g.beginPath();let st=false;
-  r.forEach((v,i)=>{if(v==null||isNaN(v)){st=false;return}const x=i/119*w;st?g.lineTo(x,Y(v)):g.moveTo(x,Y(v));st=true});g.stroke();
-  const lv=r[r.length-1];if(lv!=null&&!isNaN(lv)){g.fillStyle='#fff';g.beginPath();g.arc((r.length-1)/119*w,Y(lv),2.3,0,7);g.fill()}
+const F=(px,w)=>`${w||600} ${px}px "Chakra Petch",sans-serif`;
+function grad(g,x0,y0,x1,y1,stops){const r=g.createLinearGradient(x0,y0,x1,y1);stops.forEach((c,i)=>r.addColorStop(i/(stops.length-1),c));return r}
+// 270° ring gauge
+function ringGauge(id,v,max,label,unit,cols){
+  const[g,w,h]=fit($(id)),cx=w/2,cy=h/2+4,r=Math.min(w,h)/2-10,a0=Math.PI*.75,a1=Math.PI*2.25;
+  g.lineCap='round';g.lineWidth=9;g.strokeStyle='rgba(140,150,255,.14)';g.beginPath();g.arc(cx,cy,r,a0,a1);g.stroke();
+  for(let i=0;i<=20;i++){const a=a0+(a1-a0)*i/20;g.strokeStyle='rgba(238,241,255,.25)';g.lineWidth=1;g.beginPath();g.moveTo(cx+Math.cos(a)*(r-9),cy+Math.sin(a)*(r-9));g.lineTo(cx+Math.cos(a)*(r-(i%5?12:16)),cy+Math.sin(a)*(r-(i%5?12:16)));g.stroke()}
+  if(v!=null){const f=clamp(v/max,0,1);g.lineWidth=9;g.strokeStyle=grad(g,cx-r,0,cx+r,0,cols);g.shadowColor=cols[cols.length-1];g.shadowBlur=12;g.beginPath();g.arc(cx,cy,r,a0,a0+(a1-a0)*f);g.stroke();g.shadowBlur=0;
+    const a=a0+(a1-a0)*f;g.fillStyle='#fff';g.beginPath();g.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,4,0,7);g.fill()}
+  g.textAlign='center';g.fillStyle=C.ink;g.font=F(26);g.fillText(v==null?'—':(max===10?v.toFixed(1):Math.round(v)),cx,cy+6);
+  g.fillStyle=C.mu;g.font='500 10.5px Inter';g.fillText(unit,cx,cy+21);g.fillText(label,cx,h-3);g.textAlign='start';
+}
+// semicircle speedometer with needle and colour zones
+function speedo(id,v,label){
+  const[g,w,h]=fit($(id)),cx=w/2,cy=h*.6,r=Math.min(w/2-8,h*.52);
+  const zones=[[0,.33,C.lm],[.33,.66,C.am],[.66,1,C.pk]];
+  g.lineWidth=10;zones.forEach(([a,b,c])=>{g.strokeStyle=c;g.globalAlpha=.85;g.beginPath();g.arc(cx,cy,r,Math.PI+Math.PI*a+.02,Math.PI+Math.PI*b-.02);g.stroke()});g.globalAlpha=1;
+  for(let i=0;i<=10;i++){const a=Math.PI+Math.PI*i/10;g.strokeStyle='rgba(238,241,255,.35)';g.lineWidth=1;g.beginPath();g.moveTo(cx+Math.cos(a)*(r-8),cy+Math.sin(a)*(r-8));g.lineTo(cx+Math.cos(a)*(r-14),cy+Math.sin(a)*(r-14));g.stroke()}
+  const f=v==null?0:clamp(v/100,0,1),a=Math.PI+Math.PI*f;
+  g.strokeStyle='#fff';g.lineWidth=2.5;g.shadowColor=C.pk;g.shadowBlur=10;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*(r-6),cy+Math.sin(a)*(r-6));g.stroke();g.shadowBlur=0;
+  g.fillStyle=C.pk;g.beginPath();g.arc(cx,cy,5,0,7);g.fill();
+  g.textAlign='center';g.fillStyle=C.ink;g.font=F(22);g.fillText(v==null?'—':Math.round(v)+'%',cx,cy+25);
+  g.fillStyle=C.mu;g.font='500 10.5px Inter';g.fillText(label,cx,h-3);g.textAlign='start';
+}
+// radar chart
+function radar(id,vals,labels){
+  const[g,w,h]=fit($(id)),cx=w/2,cy=h/2-6,r=Math.min(w*.3,h/2-32),n=vals.length;
+  const pt=(i,f)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r*f,cy+Math.sin(a)*r*f]};
+  for(let k=1;k<=4;k++){g.strokeStyle='rgba(140,150,255,.2)';g.beginPath();for(let i=0;i<=n;i++){const[x,y]=pt(i%n,k/4);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+  for(let i=0;i<n;i++){const[x,y]=pt(i,1);g.strokeStyle='rgba(140,150,255,.18)';g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.stroke()}
+  g.beginPath();for(let i=0;i<=n;i++){const v=vals[i%n];const[x,y]=pt(i%n,v==null?0:v/10);i?g.lineTo(x,y):g.moveTo(x,y)}
+  g.fillStyle=grad(g,cx-r,cy-r,cx+r,cy+r,['rgba(47,243,224,.45)','rgba(139,123,255,.45)','rgba(255,79,216,.45)']);g.fill();
+  g.strokeStyle=C.cy;g.lineWidth=1.6;g.shadowColor=C.cy;g.shadowBlur=8;g.stroke();g.shadowBlur=0;
+  const cols=[C.cy,C.bl,C.vi,C.pk,C.am,C.lm];
+  for(let i=0;i<n;i++){const v=vals[i];const[x,y]=pt(i,v==null?0:v/10);g.fillStyle=cols[i];g.beginPath();g.arc(x,y,3.5,0,7);g.fill();
+    const[lx,ly]=pt(i,1.22);g.textAlign=lx<cx-4?'right':lx>cx+4?'left':'center';g.fillStyle=C.mu;g.font='500 11px Inter';g.fillText(labels[i],lx,ly+3);
+    g.fillStyle=cols[i];g.font=F(12);g.fillText(v==null?'—':v.toFixed(1),lx,ly+16)}
+  g.textAlign='start';
+}
+// donut
+function donut(id,f,colA,colB,la,lb){
+  const[g,w,h]=fit($(id)),cx=w*.5,cy=h/2-6,r=Math.min(w/2-6,h/2-14);
+  g.lineWidth=11;g.strokeStyle='rgba(140,150,255,.14)';g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();
+  if(f!=null){g.strokeStyle=colB;g.globalAlpha=.6;g.beginPath();g.arc(cx,cy,r,-Math.PI/2+2*Math.PI*f+.06,-Math.PI/2+2*Math.PI-.06);g.stroke();g.globalAlpha=1;
+    g.strokeStyle=colA;g.shadowColor=colA;g.shadowBlur=10;g.beginPath();g.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+2*Math.PI*Math.max(.001,f));g.stroke();g.shadowBlur=0}
+  g.textAlign='center';g.fillStyle=C.ink;g.font=F(18);g.fillText(f==null?'—':Math.round(f*100)+'%',cx,cy+6);
+  g.font='500 10.5px Inter';g.fillStyle=colA;g.fillText('● '+la,cx-w*.22,h-2);g.fillStyle=colB;g.fillText('● '+lb,cx+w*.22,h-2);g.textAlign='start';
+}
+// needle mini gauge for angles
+function needle(id,v,range,col){
+  const[g,w,h]=fit($(id)),cx=w/2,cy=h-20,r=Math.min(w/2-6,h-26);
+  g.lineWidth=6;g.strokeStyle='rgba(140,150,255,.18)';g.beginPath();g.arc(cx,cy,r,Math.PI,2*Math.PI);g.stroke();
+  g.strokeStyle=col;g.globalAlpha=.35;g.beginPath();g.arc(cx,cy,r,Math.PI*1.4,Math.PI*1.6);g.stroke();g.globalAlpha=1;
+  const f=clamp((v+range)/(2*range),0,1),a=Math.PI+Math.PI*f;
+  g.strokeStyle=col;g.lineWidth=2.4;g.shadowColor=col;g.shadowBlur=8;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*(r+2),cy+Math.sin(a)*(r+2));g.stroke();g.shadowBlur=0;
+  g.fillStyle=col;g.beginPath();g.arc(cx,cy,3.5,0,7);g.fill();
+  g.textAlign='center';g.fillStyle=C.ink;g.font=F(14);g.fillText(Math.round(v)+'°',cx,h-1);g.textAlign='start';
+}
+// voice spectrum bars
+function spectrum(id){
+  const[g,w,h]=fit($(id)),n=spec.length,bw=w/n;
+  const gr=grad(g,0,0,w,0,[C.bl,C.cy,C.lm,C.am,C.pk,C.vi]);
+  for(let i=0;i<n;i++){const v=spec[i],bh=Math.max(2,v*(h-4));
+    g.fillStyle=gr;g.globalAlpha=.25;g.fillRect(i*bw+1,0,bw-2,h);g.globalAlpha=1;
+    const segs=Math.ceil(bh/5);for(let s=0;s<segs;s++)g.fillRect(i*bw+1,h-(s+1)*5+1,bw-2,3.5)}
+  g.globalAlpha=1;
+}
+// line with gradient fill
+function lineFill(id,arr,lo,hi,c1,c2){
+  const[g,w,h]=fit($(id)),n=arr.length;if(n<2)return;const X=i=>i/(Math.max(n,90)-1)*w,Y=v=>h-3-(clamp(v,lo,hi)-lo)/(hi-lo)*(h-6);
+  g.strokeStyle='rgba(140,150,255,.15)';[.25,.5,.75].forEach(f=>{g.beginPath();g.moveTo(0,h*f);g.lineTo(w,h*f);g.stroke()});
+  let path=[];arr.forEach((v,i)=>{if(v!=null)path.push([X(i),Y(v)])});if(path.length<2)return;
+  g.beginPath();g.moveTo(path[0][0],h);path.forEach(p=>g.lineTo(p[0],p[1]));g.lineTo(path.at(-1)[0],h);g.fillStyle=grad(g,0,0,0,h,[c1+'88',c1+'00']);g.fill();
+  g.beginPath();path.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.strokeStyle=grad(g,0,0,w,0,[c1,c2]);g.lineWidth=2;g.stroke();
+  const l=path.at(-1);g.fillStyle='#fff';g.beginPath();g.arc(l[0],l[1],3,0,7);g.fill();
+}
+// paired vertical bars (eye vs lip)
+function pairBars(id,a,b,ca,cb){
+  const[g,w,h]=fit($(id)),n=36,bw=w/n,ma=Math.max(4,...a.filter(x=>x!=null))*1.15,mb=Math.max(8,...b.filter(x=>x!=null))*1.15;
+  for(let i=0;i<n;i++){const va=a[i],vb=b[i];if(va!=null){const hh=va/ma*(h-2);g.fillStyle=ca;g.fillRect(i*bw+1,h-hh,bw/2-1.5,hh)}
+    if(vb!=null){const hh=vb/mb*(h-2);g.fillStyle=cb;g.fillRect(i*bw+bw/2,h-hh,bw/2-1.5,hh)}}
+}
+// blink gauge: horizontal scale with normal zone
+function blinkGauge(id,v){
+  const[g,w,h]=fit($(id)),x0=8,x1=w-8,y=h*.42,X=b=>x0+(x1-x0)*clamp(b/50,0,1);
+  g.fillStyle='rgba(140,150,255,.14)';g.fillRect(x0,y-7,x1-x0,14);
+  g.fillStyle=grad(g,X(8),0,X(25),0,[C.lm+'aa',C.cy+'aa']);g.fillRect(X(8),y-7,X(25)-X(8),14);
+  g.fillStyle=C.am+'66';g.fillRect(X(25),y-7,X(35)-X(25),14);g.fillStyle=C.pk+'66';g.fillRect(X(35),y-7,x1-X(35),14);
+  for(let b=0;b<=50;b+=10){g.fillStyle=C.mu;g.font='500 10px Inter';g.textAlign='center';g.fillText(b,X(b),y+22)}
+  const xv=X(v||0);g.fillStyle='#fff';g.shadowColor=C.or;g.shadowBlur=10;g.beginPath();g.moveTo(xv,y-9);g.lineTo(xv-6,y-18);g.lineTo(xv+6,y-18);g.closePath();g.fill();g.fillRect(xv-1,y-9,2,18);g.shadowBlur=0;
+  g.fillStyle=C.ink;g.font=F(15);g.fillText(Math.round(v||0)+'/min',clamp(xv,30,w-30),h-2);g.textAlign='start';
 }
 function drawWave(){
-  const[g,w,h]=fit($('wave'));const n=wave.length,bw=w/n;
-  for(let i=0;i<n;i++){const v=wave[(wi+i)%n],bh=Math.max(1.5,v*h);g.fillStyle=v>.18?'#39f0d6':'rgba(57,240,214,.35)';g.fillRect(i*bw,(h-bh)/2,Math.max(1,bw-1),bh)}
+  const[g,w,h]=fit($('wave'));const n=wave.length,bw=w/n,gr=grad(g,0,0,w,0,[C.cy,C.vi,C.pk]);g.fillStyle=gr;
+  for(let i=0;i<n;i++){const v=wave[(wi+i)%n],bh=Math.max(1.5,v*h);g.globalAlpha=v>.18?1:.35;g.fillRect(i*bw,(h-bh)/2,Math.max(1,bw-1),bh)}g.globalAlpha=1;
 }
 const tl=$('tl');
 function nowT(){return src==='file'?bg.currentTime:src==='cam'?(performance.now()-camStart)/1000:(samples.at(-1)||{t:0}).t}
 function drawTL(){
   const[g,w,h]=fit(tl),ct=nowT(),D=src==='file'?(bg.duration||1):Math.max(60,ct+5),X=t=>t/D*w,Y=v=>h-8-(v/10)*(h-12);
-  g.fillStyle='rgba(57,240,214,.07)';g.fillRect(0,0,w,h);
-  g.fillStyle='#1f6070';samples.forEach(s=>{if(s.speak)g.fillRect(X(s.t),h-5,Math.max(1,w/D*.12),4)});
-  g.strokeStyle='rgba(57,240,214,.15)';g.beginPath();g.moveTo(0,Y(5));g.lineTo(w,Y(5));g.stroke();
+  g.fillStyle='rgba(140,150,255,.07)';g.fillRect(0,0,w,h);
+  g.fillStyle=C.vi+'88';samples.forEach(s=>{if(s.speak)g.fillRect(X(s.t),h-5,Math.max(1,w/D*.12),4)});
   const p=samples.filter(s=>s.score!=null);
-  if(p.length>1){const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#39f0d655');gr.addColorStop(1,'#39f0d600');
-    g.beginPath();g.moveTo(X(p[0].t),Y(0));p.forEach(s=>g.lineTo(X(s.t),Y(s.score)));g.lineTo(X(p.at(-1).t),Y(0));g.fillStyle=gr;g.fill();
-    g.beginPath();p.forEach((s,i)=>i?g.lineTo(X(s.t),Y(s.score)):g.moveTo(X(s.t),Y(s.score)));g.strokeStyle='#39f0d6';g.lineWidth=1.8;g.stroke()}
-  const q=samples.filter(s=>s.stress!=null);if(q.length>1){g.beginPath();q.forEach((s,i)=>{const y=Y(s.stress/10);i?g.lineTo(X(s.t),y):g.moveTo(X(s.t),y)});g.strokeStyle='rgba(255,122,61,.85)';g.lineWidth=1.3;g.stroke()}
-  g.fillStyle='#ff7a3d';blinkTimes.forEach(b=>g.fillRect(X(b)-1,2,2,6));
+  if(p.length>1){g.beginPath();g.moveTo(X(p[0].t),Y(0));p.forEach(s=>g.lineTo(X(s.t),Y(s.score)));g.lineTo(X(p.at(-1).t),Y(0));g.fillStyle=grad(g,0,0,0,h,['#2ff3e055','#2ff3e000']);g.fill();
+    g.beginPath();p.forEach((s,i)=>i?g.lineTo(X(s.t),Y(s.score)):g.moveTo(X(s.t),Y(s.score)));g.strokeStyle=C.cy;g.lineWidth=1.8;g.stroke()}
+  const q=samples.filter(s=>s.stress!=null);if(q.length>1){g.beginPath();q.forEach((s,i)=>{const y=Y(s.stress/10);i?g.lineTo(X(s.t),y):g.moveTo(X(s.t),y)});g.strokeStyle=C.pk;g.lineWidth=1.4;g.stroke()}
+  g.fillStyle=C.am;blinkTimes.forEach(b=>g.fillRect(X(b)-1,2,2,6));
   g.strokeStyle='#fff';g.lineWidth=1;g.beginPath();g.moveTo(X(ct),0);g.lineTo(X(ct),h);g.stroke();
   $('vt').textContent=fmt(ct)+(src==='file'?' / '+fmt(bg.duration||0):'');
 }
 tl.addEventListener('click',e=>{if(src!=='file'||!bg.duration)return;const r=tl.getBoundingClientRect();bg.currentTime=(e.clientX-r.left)/r.width*bg.duration});
+function drawCharts(){
+  ringGauge('gConf',emaScore,10,t_('confS'),'/10',[C.bl,C.cy,C.lm]);
+  speedo('gStress',stress,t_('stressS'));
+  radar('gRadar',SUB.map(k=>lastSub[k]??null),SUB.map(k=>T[lang].sub[k]));
+  spectrum('gSpec');lineFill('gF0',H.f0,60,320,C.vi,C.lm);
+  needle('gYaw',pose.yaw,45,C.am);needle('gPit',pose.pit,30,C.cy);needle('gRol',pose.rol,30,C.pk);
+  donut('gEc',cur.ec,C.cy,C.or,t_('front'),t_('away'));donut('gTalk',cur.talk,C.pk,C.vi,t_('talkL'),t_('quiet'));
+  pairBars('gEL',H.eye,H.lip,C.lm,C.pk);blinkGauge('gBlink',cur.blink);
+}
 
 /* ---------- shared mesh data ---------- */
 const CV=CANON.v,CF=CANON.f;
@@ -423,29 +547,40 @@ const cw=Math.hypot(CV[454*3]-CV[234*3],CV[454*3+1]-CV[234*3+1]);let cyy=0;for(l
 const base=new Float32Array(N*3);for(let i=0;i<NB;i++){base[i*3]=CV[i*3]/cw;base[i*3+1]=(CV[i*3+1]-cyy)/cw;base[i*3+2]=CV[i*3+2]/cw-.3}
 for(let i=NB;i<N;i++){const s=i<473?33:263;base.set(base.subarray(s*3,s*3+3),i*3)}
 const TESS=[];{const es=new Set();for(let i=0;i<CF.length;i+=3)for(let k=0;k<3;k++){const a=CF[i+k],b=CF[i+(k+1)%3];es.add(a<b?a*1000+b:b*1000+a)}es.forEach(k=>TESS.push(k/1000|0,k%1000))}
+// colour each point by face region: eyes lime, lips pink, brows amber, rest a violet→cyan→blue gradient by height
+const REG=new Uint8Array(N);
+[[[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246,362,382,381,380,374,373,390,249,263,466,388,387,386,385,384,398],1],
+[[61,146,91,181,84,17,314,405,321,375,291,308,324,318,402,317,14,87,178,88,95,78,191,80,81,82,13,312,311,310,415,185,40,39,37,0,267,269,270,409],2],
+[[70,63,105,66,107,55,65,52,53,46,300,293,334,296,336,285,295,282,283,276],3]].forEach(([ids,r])=>ids.forEach(i=>REG[i]=r));
+for(let i=NB;i<N;i++)REG[i]=4;
+const hexRGB=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
+const RC=[null,hexRGB(C.lm),hexRGB(C.pk),hexRGB(C.am),hexRGB(C.or)],G1=hexRGB(C.vi),G2=hexRGB(C.cy),G3=hexRGB(C.bl);
+function regionColour(i,yf,out,o){ // yf: 0 top .. 1 bottom
+  let c=RC[REG[i]];if(!c){const t=yf<.5?yf*2:(yf-.5)*2,a=yf<.5?G1:G2,b=yf<.5?G2:G3;c=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+  out[o]=c[0];out[o+1]=c[1];out[o+2]=c[2];
+}
 const dot=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.25,'#ffffffcc');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
 const AB=THREE.AdditiveBlending;
 function meshSet(posArr,colArr,ptSize,atten){
   const gp=new THREE.BufferGeometry();gp.setAttribute('position',new THREE.BufferAttribute(posArr,3));gp.setAttribute('color',new THREE.BufferAttribute(colArr,3));
   const mp=new THREE.PointsMaterial({size:ptSize,sizeAttenuation:atten,map:dot,vertexColors:true,transparent:true,depthWrite:false,blending:AB});
   const gl=new THREE.BufferGeometry();gl.setAttribute('position',gp.getAttribute('position'));gl.setAttribute('color',gp.getAttribute('color'));gl.setIndex(TESS);
-  const ml=new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.45,depthWrite:false,blending:AB});
-  const gm=new THREE.BufferGeometry();gm.setAttribute('position',gp.getAttribute('position'));gm.setIndex(Array.from(CF));gm.computeVertexNormals();
-  const mm=new THREE.MeshPhongMaterial({color:0x0d6f72,emissive:0x05343a,specular:0x7ffff0,shininess:60,transparent:true,opacity:.3,side:THREE.DoubleSide,flatShading:true,depthWrite:false});
+  const ml=new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.5,depthWrite:false,blending:AB});
+  const gm=new THREE.BufferGeometry();gm.setAttribute('position',gp.getAttribute('position'));gm.setAttribute('color',gp.getAttribute('color'));gm.setIndex(Array.from(CF));gm.computeVertexNormals();
+  const mm=new THREE.MeshPhongMaterial({vertexColors:true,emissive:0x140a30,specular:0xffffff,shininess:70,transparent:true,opacity:.22,side:THREE.DoubleSide,flatShading:true,depthWrite:false});
   const g=new THREE.Group(),P=new THREE.Points(gp,mp),Lx=new THREE.LineSegments(gl,ml),M=new THREE.Mesh(gm,mm);g.add(M,Lx,P);
   return{g,gp,gm,mp,ml,mm,P,L:Lx,M};
 }
-function lights(sc){sc.add(new THREE.AmbientLight(0x4fd8d0,.6));const a=new THREE.DirectionalLight(0xffffff,1.4);a.position.set(1,1.5,2);sc.add(a);const b=new THREE.DirectionalLight(0xff7a3d,.7);b.position.set(-2,-.5,1);sc.add(b)}
+function lights(sc){sc.add(new THREE.AmbientLight(0xb0b0ff,.7));const a=new THREE.DirectionalLight(0xffffff,1.3);a.position.set(1,1.5,2);sc.add(a);const b=new THREE.DirectionalLight(0xff4fd8,.8);b.position.set(-2,-.5,1);sc.add(b)}
 
-/* ---------- AR hologram (locks onto the real face) ---------- */
+/* ---------- AR hologram ---------- */
 const arC=$('ar'),RA=new THREE.WebGLRenderer({canvas:arC,antialias:true,alpha:true});RA.setPixelRatio(Math.min(2,devicePixelRatio||1));
 const sA=new THREE.Scene(),cA=new THREE.OrthographicCamera(-1,1,1,-1,-5000,5000);cA.position.z=1000;lights(sA);
-const aPos=new Float32Array(N*3),aCol=new Float32Array(N*3),AR=meshSet(aPos,aCol,3.2,false);sA.add(AR.g);
-AR.mm.opacity=.16;AR.ml.opacity=.5;
+const aPos=new Float32Array(N*3),aCol=new Float32Array(N*3),AR=meshSet(aPos,aCol,3.4,false);sA.add(AR.g);
+AR.mm.opacity=.14;AR.ml.opacity=.6;
 let sw=1,sh=1;
 const roA=new ResizeObserver(()=>{sw=arC.clientWidth;sh=arC.clientHeight;RA.setSize(sw,sh,false);cA.left=-sw/2;cA.right=sw/2;cA.top=sh/2;cA.bottom=-sh/2;cA.updateProjectionMatrix()});roA.observe(arC);
-const scr=new Float32Array(N*3); // screen px (x from left, y from top, z toward viewer)
-const box={x0:0,y0:0,x1:0,y1:0,ok:false};
+const scr=new Float32Array(N*3);const box={x0:0,y0:0,x1:0,y1:0,ok:false};
 function projectLive(){
   const vw=bg.videoWidth,vh=bg.videoHeight;if(!vw||!smInit)return false;
   const s=Math.max(sw/vw,sh/vh),ox=(sw-vw*s)/2,oy=(sh-vh*s)/2,a=.45;
@@ -465,6 +600,7 @@ function demoFace(t){
   for(let i=0;i<N;i++){let x=dpos[i*3],y=dpos[i*3+1],z=dpos[i*3+2]+.3;
     let x1=x*cy+z*sy,z1=-x*sy+z*cy;let y1=y*cp-z1*sp,z2=y*sp+z1*cp;let x2=x1*cr-y1*sr,y2=x1*sr+y1*cr;
     scr[i*3]=CX+x2*S;scr[i*3+1]=CY-y2*S;scr[i*3+2]=z2*S}
+  for(let k=0;k<spec.length;k++){const f=k/spec.length;spec[k]=spec[k]*.6+.4*clamp((Math.sin(t*7+k*.6)*.3+.55)*(1-f*.7)*(Math.sin(t*.7)>-.5?1:.08)+Math.random()*.1,0,1)}
 }
 let scanP=0;
 function renderAR(t,dt,have){
@@ -473,102 +609,94 @@ function renderAR(t,dt,have){
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
     for(let i=0;i<N;i++){const x=scr[i*3],y=scr[i*3+1];aPos[i*3]=x-sw/2;aPos[i*3+1]=sh/2-y;aPos[i*3+2]=scr[i*3+2];if(i<NB){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}}
     Object.assign(box,{x0,y0,x1,y1,ok:true});
-    scanP=(scanP+dt*.55)%1;const sy=y0+(y1-y0)*scanP;
-    for(let i=0;i<N;i++){const k=Math.max(0,1-Math.abs(scr[i*3+1]-sy)/((y1-y0)*.06+1));
-      if(i>=NB){aCol[i*3]=1;aCol[i*3+1]=.5;aCol[i*3+2]=.25}else{aCol[i*3]=.22+k;aCol[i*3+1]=.94+k;aCol[i*3+2]=.84+k}}
+    scanP=(scanP+dt*.55)%1;const syy=y0+(y1-y0)*scanP,hh=(y1-y0)||1;
+    for(let i=0;i<N;i++){regionColour(i,(scr[i*3+1]-y0)/hh,aCol,i*3);const k=Math.max(0,1-Math.abs(scr[i*3+1]-syy)/(hh*.06+1));aCol[i*3]+=k;aCol[i*3+1]+=k;aCol[i*3+2]+=k}
     AR.gp.attributes.position.needsUpdate=true;AR.gp.attributes.color.needsUpdate=true;AR.gm.computeVertexNormals();
-    AR.mp.size=clamp((x1-x0)/90,2,5);
+    AR.mp.size=clamp((x1-x0)/85,2,5.5);
   }else box.ok=false;
   RA.render(sA,cA);
 }
 
-/* ---------- HUD on top of AR ---------- */
+/* ---------- HUD ---------- */
 function callout(g,ax,ay,bx,by,w,label,val,right,col){
-  const h=42;g.strokeStyle=col||'#39f0d6';g.lineWidth=1;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx+(right?0:w),by+h/2);g.stroke();
+  const h=42;g.strokeStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx+(right?0:w),by+h/2);g.stroke();
   g.fillStyle='#fff';g.beginPath();g.arc(ax,ay,2.5,0,7);g.fill();
-  g.fillStyle='rgba(3,20,27,.86)';g.fillRect(bx,by,w,h);g.strokeStyle='rgba(57,240,214,.35)';g.strokeRect(bx+.5,by+.5,w-1,h-1);
-  g.fillStyle=col||'#39f0d6';g.fillRect(right?bx:bx+w-2,by,2,h);
-  g.fillStyle='#8fb6ba';g.font='600 10px Inter';g.fillText(label,bx+9,by+15);
-  g.fillStyle='#e2faf6';g.font='600 16px "Chakra Petch",sans-serif';g.fillText(val,bx+9,by+34);
+  g.fillStyle='rgba(6,10,26,.82)';g.fillRect(bx,by,w,h);g.strokeStyle=col+'88';g.strokeRect(bx+.5,by+.5,w-1,h-1);
+  g.fillStyle=col;g.fillRect(right?bx:bx+w-3,by,3,h);
+  g.fillStyle=C.mu;g.font='600 10px Inter';g.fillText(label,bx+10,by+15);
+  g.fillStyle=C.ink;g.font=F(16);g.fillText(val,bx+10,by+34);
 }
 function drawHUD(t){
   const[g,w,h]=fit(ov);if(!box.ok)return;
   const{x0,y0,x1,y1}=box,fw=x1-x0,pd=fw*.14,c=fw*.16,X0=x0-pd,Y0=y0-pd,X1=x1+pd,Y1=y1+pd;
-  g.strokeStyle='#39f0d6';g.lineWidth=2;g.beginPath();
-  [[X0,Y0,1,1],[X1,Y0,-1,1],[X0,Y1,1,-1],[X1,Y1,-1,-1]].forEach(([x,y,dx,dy])=>{g.moveTo(x+dx*c,y);g.lineTo(x,y);g.lineTo(x,y+dy*c)});g.stroke();
-  // rotating reticle ring around the face
+  g.lineWidth=2.2;[[X0,Y0,1,1,C.cy],[X1,Y0,-1,1,C.vi],[X0,Y1,1,-1,C.lm],[X1,Y1,-1,-1,C.pk]].forEach(([x,y,dx,dy,col])=>{g.strokeStyle=col;g.shadowColor=col;g.shadowBlur=8;g.beginPath();g.moveTo(x+dx*c,y);g.lineTo(x,y);g.lineTo(x,y+dy*c);g.stroke()});g.shadowBlur=0;
   const cx=(x0+x1)/2,cy=(y0+y1)/2,R=Math.max(fw,y1-y0)*.68;
-  g.strokeStyle='rgba(57,240,214,.35)';g.lineWidth=1;g.setLineDash([3,7]);g.beginPath();g.arc(cx,cy,R,t*.4,t*.4+Math.PI*1.6);g.stroke();g.setLineDash([]);
-  g.strokeStyle='rgba(255,122,61,.7)';g.beginPath();g.arc(cx,cy,R+6,-t*.7,-t*.7+.7);g.stroke();
-  // callouts
-  const P=i=>[scr[i*3],scr[i*3+1]],cwid=128,small=w<520;
-  const eL=P(mirror?263:33),mo=P(14);
+  g.lineWidth=1.2;g.setLineDash([3,7]);g.strokeStyle=C.vi+'aa';g.beginPath();g.arc(cx,cy,R,t*.4,t*.4+Math.PI*1.6);g.stroke();g.setLineDash([]);
+  g.lineWidth=2;g.strokeStyle=C.pk;g.beginPath();g.arc(cx,cy,R+6,-t*.7,-t*.7+.7);g.stroke();
+  g.strokeStyle=C.am;g.beginPath();g.arc(cx,cy,R+6,-t*.7+Math.PI,-t*.7+Math.PI+.4);g.stroke();
+  const P=i=>[scr[i*3],scr[i*3+1]],cwid=128,small=w<520,eL=P(mirror?263:33),mo=P(14);
   const cr=$('ctr').getBoundingClientRect(),sr=ov.getBoundingClientRect(),bl=cr.left-sr.left,br=cr.right-sr.left;
-  const roomL=X0-bl>cwid+26,roomR=br-X1>cwid+26,lx=X0-cwid-22,rx=X1+22,H=Y1-Y0;
+  const roomL=X0-bl>cwid+26,roomR=br-X1>cwid+26,lx=X0-cwid-22,rx=X1+22,HH=Y1-Y0;
   if(!small&&(roomL||roomR)){
-    const items=[[eL,t_('cEye'),(pose.eye||0).toFixed(1)+' px',null],[P(10),t_('cHead'),`${Math.round(pose.yaw)}° · ${Math.round(pose.rol)}°`,null],[mo,t_('cLip'),(pose.lip||0).toFixed(1)+' px','#ff7a3d']];
-    const L=[],Rr=[];
-    if(roomL&&roomR){L.push(items[0]);Rr.push(items[1],items[2])}else(roomL?L:Rr).push(...items);
-    const put=(arr,x,right)=>arr.forEach((it,k)=>callout(g,it[0][0],it[0][1],x,Y0+H*(arr.length===1?.2:arr.length===2?[.12,.6][k]:[.05,.38,.7][k]),cwid,it[1],it[2],right,it[3]||undefined));
+    const items=[[eL,t_('cEye'),(pose.eye||0).toFixed(1)+' px',C.lm],[P(10),t_('cHead'),`${Math.round(pose.yaw)}° · ${Math.round(pose.rol)}°`,C.am],[mo,t_('cLip'),(pose.lip||0).toFixed(1)+' px',C.pk]];
+    const L=[],Rr=[];if(roomL&&roomR){L.push(items[0]);Rr.push(items[1],items[2])}else(roomL?L:Rr).push(...items);
+    const put=(arr,x,right)=>arr.forEach((it,k)=>callout(g,it[0][0],it[0][1],x,Y0+HH*(arr.length===1?.2:arr.length===2?[.12,.6][k]:[.05,.38,.7][k]),cwid,it[1],it[2],right,it[3]));
     put(L,lx,false);put(Rr,rx,true);
   }
-  // id tag under the chin
-  g.fillStyle='#39f0d6';g.font='600 11px "Chakra Petch",sans-serif';g.textAlign='center';
-  g.fillText((src==='demo'?'DEMO':'ID-01')+' · '+(emaScore==null?'—':emaScore.toFixed(1)+'/10')+' · '+(lang==='ms'?'TEKANAN ':'STRESS ')+(stress==null?'—':Math.round(stress)+'%'),cx,Y1+16);g.textAlign='start';
+  g.font='600 11px "Chakra Petch",sans-serif';g.textAlign='center';
+  const txt=(src==='demo'?'DEMO':'ID-01')+' · '+(emaScore==null?'—':emaScore.toFixed(1)+'/10')+' · '+(lang==='ms'?'TEKANAN ':'STRESS ')+(stress==null?'—':Math.round(stress)+'%');
+  const tw2=g.measureText(txt).width+18;g.fillStyle='rgba(6,10,26,.75)';g.fillRect(cx-tw2/2,Y1+4,tw2,18);g.fillStyle=grad(g,cx-tw2/2,0,cx+tw2/2,0,[C.cy,C.vi,C.pk]);g.fillText(txt,cx,Y1+17);g.textAlign='start';
 }
 
 /* ---------- small 3D analysis twin ---------- */
 const tw=$('tw'),RT=new THREE.WebGLRenderer({canvas:tw,antialias:true,alpha:true});RT.setPixelRatio(Math.min(2,devicePixelRatio||1));
 const sT=new THREE.Scene(),cT=new THREE.PerspectiveCamera(30,1,.01,50);cT.position.set(0,.05,3.3);lights(sT);
 const root=new THREE.Group();sT.add(root);
-const tPos=new Float32Array(base),prev=new Float32Array(base),tCol=new Float32Array(N*3),spd=new Float32Array(N),TW=meshSet(tPos,tCol,.03,true);root.add(TW.g);
-const scan=new THREE.Mesh(new THREE.TorusGeometry(.62,.005,8,96),new THREE.MeshBasicMaterial({color:0x39f0d6,transparent:true,opacity:.8,blending:AB}));scan.rotation.x=Math.PI/2;root.add(scan);
+const tPos=new Float32Array(base),prev=new Float32Array(base),tCol=new Float32Array(N*3),spd=new Float32Array(N),TW=meshSet(tPos,tCol,.032,true);root.add(TW.g);
+const scan=new THREE.Mesh(new THREE.TorusGeometry(.62,.005,8,96),new THREE.MeshBasicMaterial({color:0xff4fd8,transparent:true,opacity:.8,blending:AB}));scan.rotation.x=Math.PI/2;root.add(scan);
 const plinth=new THREE.Group();plinth.position.y=-.95;sT.add(plinth);
-[[.5,.55,.55,0x39f0d6],[.66,.675,.4,0xff7a3d],[.82,.83,.3,0x39f0d6]].forEach(([a,b,o,c],i)=>{const m=new THREE.Mesh(new THREE.RingGeometry(a,b,96,1,0,Math.PI*(i==1?1.5:2)),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,blending:AB}));m.rotation.x=-Math.PI/2;plinth.add(m)});
-plinth.add(new THREE.PolarGridHelper(1.3,24,6,64,0x11414f,0x0b3340));
+[[.5,.55,.6,0x2ff3e0],[.66,.675,.5,0xff4fd8],[.82,.83,.4,0x8b7bff]].forEach(([a,b,o,c],i)=>{const m=new THREE.Mesh(new THREE.RingGeometry(a,b,96,1,0,Math.PI*(i==1?1.5:2)),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,blending:AB}));m.rotation.x=-Math.PI/2;plinth.add(m)});
+plinth.add(new THREE.PolarGridHelper(1.3,24,6,64,0x3a2f80,0x1d1850));
 let tmode='holo';
-$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tmode=b.dataset.m;[...$('modes').children].forEach(x=>x.setAttribute('aria-pressed',x===b));TW.M.visible=tmode==='holo';TW.ml.opacity=tmode==='wire'?.8:.45});
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tmode=b.dataset.m;[...$('modes').children].forEach(x=>x.setAttribute('aria-pressed',x===b));TW.M.visible=tmode==='holo';TW.ml.opacity=tmode==='wire'?.85:.5});
 let vy=0,vx=0,zoom=3.3,drag=null,idle=9;
 tw.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,vy,vx];tw.setPointerCapture(e.pointerId);tw.style.cursor='grabbing'});
 tw.addEventListener('pointermove',e=>{if(!drag)return;vy=drag[2]+(e.clientX-drag[0])*.01;vx=clamp(drag[3]+(e.clientY-drag[1])*.007,-.8,.8);idle=0});
 tw.addEventListener('pointerup',()=>{drag=null;tw.style.cursor='grab'});
 tw.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom+e.deltaY*.002,2,6)},{passive:false});
 const roT=new ResizeObserver(()=>{const w=tw.clientWidth,h=tw.clientHeight;RT.setSize(w,h,false);cT.aspect=w/h;cT.updateProjectionMatrix()});roT.observe(tw);
+const heatC=[hexRGB(C.bl),hexRGB(C.lm),hexRGB(C.am),hexRGB(C.pk)];
 function renderTwin(t,dt,have){
-  if(have){ // normalise screen points into face units, keep real head rotation
-    const fx=(scr[234*3]+scr[454*3])/2,fy=(scr[10*3+1]+scr[152*3+1])/2,s=Math.hypot(scr[454*3]-scr[234*3],scr[454*3+1]-scr[234*3+1],scr[454*3+2]-scr[234*3+2])||1;
-    for(let i=0;i<N;i++){tPos[i*3]=(scr[i*3]-fx)/s;tPos[i*3+1]=-(scr[i*3+1]-fy)/s;tPos[i*3+2]=scr[i*3+2]/s}
-  }
+  if(have){const fx=(scr[234*3]+scr[454*3])/2,fy=(scr[10*3+1]+scr[152*3+1])/2,s=Math.hypot(scr[454*3]-scr[234*3],scr[454*3+1]-scr[234*3+1],scr[454*3+2]-scr[234*3+2])||1;
+    for(let i=0;i<N;i++){tPos[i*3]=(scr[i*3]-fx)/s;tPos[i*3+1]=-(scr[i*3+1]-fy)/s;tPos[i*3+2]=scr[i*3+2]/s}}
   const ys=Math.sin(t*1.1)*.7;scan.position.y=ys;
   for(let i=0;i<N;i++){
     const dx=tPos[i*3]-prev[i*3],dy=tPos[i*3+1]-prev[i*3+1],dz=tPos[i*3+2]-prev[i*3+2];
     spd[i]=spd[i]*.85+Math.sqrt(dx*dx+dy*dy+dz*dz)/(dt||.016)*.15;prev[i*3]=tPos[i*3];prev[i*3+1]=tPos[i*3+1];prev[i*3+2]=tPos[i*3+2];
-    let r=.22,g=.94,b=.84;if(tmode==='heat'){const k=clamp(spd[i]*6,0,1);r=.15+.85*k;g=.85-.4*k;b=.85-.7*k}
-    const k2=Math.max(0,1-Math.abs(tPos[i*3+1]-ys)*14);if(i>=NB){r=1;g=.48;b=.24}
-    tCol[i*3]=r+k2;tCol[i*3+1]=g+k2;tCol[i*3+2]=b+k2;
+    if(tmode==='heat'){const k=clamp(spd[i]*5,0,.999)*3,a=heatC[k|0],b=heatC[(k|0)+1],f=k%1;tCol[i*3]=a[0]+(b[0]-a[0])*f;tCol[i*3+1]=a[1]+(b[1]-a[1])*f;tCol[i*3+2]=a[2]+(b[2]-a[2])*f}
+    else regionColour(i,clamp(.5-tPos[i*3+1]*.8,0,1),tCol,i*3);
+    const k2=Math.max(0,1-Math.abs(tPos[i*3+1]-ys)*14)*.8;tCol[i*3]+=k2;tCol[i*3+1]+=k2;tCol[i*3+2]+=k2;
   }
   TW.gp.attributes.position.needsUpdate=true;TW.gp.attributes.color.needsUpdate=true;if(TW.M.visible)TW.gm.computeVertexNormals();
   idle+=dt;if(!drag&&idle>3)vy+=(Math.sin(t*.3)*.6-vy)*.02;
   root.rotation.set(vx,vy,0);plinth.rotation.y=t*.2;plinth.children[1].rotation.z=-t*.7;
   cT.position.z+=(zoom-cT.position.z)*.1;cT.lookAt(0,-.12,0);RT.render(sT,cT);
-  $('tYaw').textContent=Math.round(pose.yaw)+'°';$('tPit').textContent=Math.round(pose.pit)+'°';$('tRol').textContent=Math.round(pose.rol)+'°';
-  const ec=Math.abs(pose.yaw)<16&&Math.abs(pose.gx)<.16;$('tGaz').textContent=t_(ec?'fwd':'away');$('tGaz').className='num'+(ec?'':' w');
 }
 
 /* ---------- report ---------- */
 function summary(){
   const f=samples.filter(s=>s.score!=null);if(f.length<5)return null;
-  const sp=samples.filter(s=>s.speak),fc=samples.filter(s=>s.face),Tt=samples.at(-1).t-samples[0].t||1;
-  return{score:mean(f.map(s=>s.score)),best:Math.max(...f.map(s=>s.score)),low:f.reduce((a,b)=>b.score<a.score?b:a),sub:subScores(samples,samples.at(-1).t),
-    talk:sp.length/samples.length*100,stress:(x=>x.length?mean(x):null)(samples.filter(s=>s.stress!=null).map(s=>s.stress)),ec:mean(fc.map(s=>s.ec?100:0)),blink:blinkTimes.length*60/Tt,dur:Tt,f0:mean(sp.map(s=>s.f0).filter(x=>x>0))}
+  const sp=samples.filter(s=>s.speak),fc=samples.filter(s=>s.face),Tt=samples.at(-1).t-samples[0].t||1,st=samples.filter(s=>s.stress!=null).map(s=>s.stress);
+  return{score:mean(f.map(s=>s.score)),best:Math.max(...f.map(s=>s.score)),low:f.reduce((a,b)=>b.score<a.score?b:a),sub:subScores(samples,samples.at(-1).t),stress:st.length?mean(st):null,
+    talk:sp.length/samples.length*100,ec:mean(fc.map(s=>s.ec?100:0)),blink:blinkTimes.length*60/Tt,dur:Tt,f0:mean(sp.map(s=>s.f0).filter(x=>x>0))}
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function renderReport(){
   const S=summary(),L=T[lang];
   if(!S){$('ins').innerHTML=`<li>${esc(L.start)}</li>`;$('repT').textContent='—';return}
   const good=SUB.filter(k=>S.sub[k]!=null&&S.sub[k]>=7),bad=SUB.filter(k=>S.sub[k]!=null&&S.sub[k]<6);
-  $('ins').innerHTML=good.map(k=>`<li><b>${esc(L.sub[k])} ${S.sub[k].toFixed(1)}</b> — ${esc(L.strong)}.</li>`).join('')+
-    bad.map(k=>`<li class="w"><b>${esc(L.sub[k])} ${S.sub[k].toFixed(1)}</b> — ${esc(L.tip[k])}.</li>`).join('')+
+  $('ins').innerHTML=good.map(k=>`<li><b>${esc(L.subL[k])} ${S.sub[k].toFixed(1)}</b> — ${esc(L.strong)}.</li>`).join('')+
+    bad.map(k=>`<li class="w"><b>${esc(L.subL[k])} ${S.sub[k].toFixed(1)}</b> — ${esc(L.tip[k])}.</li>`).join('')+
     `<li>${esc(L.lowAt(fmt(S.low.t),S.low.score.toFixed(1)))}</li>`;
   const r=L.r,pad=s=>s.padEnd(20);
   $('repT').textContent=`${r.t}
@@ -579,7 +707,7 @@ ${pad(r.dur)}: ${fmt(S.dur)}
 
 ${pad(r.conf)}: ${S.score.toFixed(1)}/10 (${r.peak} ${S.best.toFixed(1)})
 ${pad(r.stress)}: ${S.stress==null?'—':S.stress.toFixed(0)+'%'} ${r.stressN}
-${SUB.map(k=>'  '+pad(L.sub[k])+': '+(S.sub[k]==null?'—':S.sub[k].toFixed(1))).join('\n')}
+${SUB.map(k=>'  '+pad(L.subL[k])+': '+(S.sub[k]==null?'—':S.sub[k].toFixed(1))).join('\n')}
 
 ${pad(r.talk)}: ${S.talk.toFixed(0)}%
 ${pad(r.ec)}: ${S.ec.toFixed(0)}%
@@ -601,26 +729,45 @@ const setName=()=>{const n=$('spk').value.trim()||$('whoN').dataset.def||'DEMO';
 ['spk','ctx'].forEach(i=>$(i).addEventListener('input',()=>{renderReport();if(i==='spk')setName()}));
 
 /* ---------- sources ---------- */
-function resetRun(){samples=[];MET.forEach(m=>ring[m.k].length=0);blinkTimes=[];eyeBase=null;emaScore=null;lastSub={};stress=null;stCues={};base0=null;stressCalc.acc=null;lastSampleT=-1;faceOk=false;lm=null;smInit=false;wave.fill(0);paintScore()}
+function resetRun(){samples=[];H.f0=[];H.eye=[];H.lip=[];blinkTimes=[];eyeBase=null;emaScore=null;lastSub={};stress=null;stCues={};base0=null;stAcc=[];lastSampleT=-1;faceOk=false;lm=null;smInit=false;wave.fill(0);spec.fill(0);cur={db:-90,f0:0,ec:null,talk:null,blink:0};noFaceSince=performance.now();paintScore()}
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
 function setSrc(s){src=s;['bCam','bVid','bDemo'].forEach(id=>$(id).setAttribute('aria-pressed',id===({cam:'bCam',file:'bVid',demo:'bDemo'})[s]));
-  $('whoT').textContent=t_(s==='demo'?'sim':s==='cam'?'camLive':'live');bg.classList.toggle('on',s!=='demo');bg.classList.toggle('mir',mirror);$('msg').textContent=''}
-async function startCam(){
+  $('whoT').textContent=t_(s==='demo'?'sim':s==='cam'?'camLive':'live');bg.classList.toggle('on',s!=='demo');bg.classList.toggle('mir',mirror);showMsg('');$('camSel').hidden=s!=='cam'||$('camSel').options.length<2}
+function showMsg(m){$('msg').textContent=m;$('msg').classList.toggle('on',!!m)}
+const BAD=/\b(ir|infrared|depth|virtual|obs|snap|manycam|xsplit)\b/i;
+let camId=null;try{camId=localStorage.getItem('lensaCam')}catch(e){}
+async function listCams(){
+  try{const d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='videoinput');
+    $('camSel').innerHTML=d.map((x,i)=>`<option value="${esc(x.deviceId)}">${esc(x.label||('Kamera '+(i+1)))}</option>`).join('');
+    return d}catch(e){return[]}
+}
+async function openCam(id){
+  stopCam();
+  const v=id?{deviceId:{exact:id},width:{ideal:1280},height:{ideal:720}}:{facingMode:'user',width:{ideal:1280},height:{ideal:720}};
+  const s=await navigator.mediaDevices.getUserMedia({video:v,audio:{echoCancellation:true,noiseSuppression:false}});
+  stream=s;bg.pause();bg.removeAttribute('src');bg.srcObject=s;bg.muted=true;await bg.play();routeMic(s);
+  return s.getVideoTracks()[0];
+}
+async function startCam(id){
   ensureAudio();actx&&actx.resume&&actx.resume();
   try{
-    stopCam();const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:true,noiseSuppression:false}});
-    stream=s;bg.pause();bg.removeAttribute('src');bg.srcObject=s;bg.muted=true;await bg.play();
-    mirror=true;resetRun();loadFM();routeMic(s);camStart=performance.now();running=true;setSrc('cam');
+    let tr=await openCam(id||camId);
+    const devs=await listCams();
+    // laptops often default to an infrared (grey) camera: switch to a colour one if we can tell
+    if(!id&&BAD.test(tr.label)){const ok=devs.find(d=>!BAD.test(d.label));if(ok)tr=await openCam(ok.deviceId)}
+    const sid=tr.getSettings&&tr.getSettings().deviceId;if(sid){$('camSel').value=sid;try{localStorage.setItem('lensaCam',sid)}catch(e){}}
+    mirror=true;resetRun();loadFM();camStart=performance.now();running=true;setSrc('cam');
     $('whoN').dataset.def=t_('cam').toUpperCase();setName();$('play').textContent='❚❚';
-  }catch(e){$('msg').textContent=t_('camErr')}
+  }catch(e){if(id||camId){camId=null;try{localStorage.removeItem('lensaCam')}catch(x){}return startCam()}showMsg(t_('camErr'))}
 }
+$('camSel').addEventListener('change',e=>{camId=e.target.value;try{localStorage.setItem('lensaCam',camId)}catch(x){}startCam(camId)});
 function loadFile(f){
   if(!f||!/^video\//.test(f.type))return;
   stopCam();bg.srcObject=null;bg.src=URL.createObjectURL(f);bg.muted=false;mirror=false;resetRun();loadFM();routeFile();setSrc('file');
   $('whoN').dataset.def=f.name.replace(/\.[^.]+$/,'').slice(0,40);setName();
   ensureAudio();actx&&actx.resume&&actx.resume();bg.play().catch(()=>{});
 }
-$('bCam').onclick=startCam;$('bVid').onclick=()=>$('file').click();
+$('bCam').onclick=()=>startCam();$('bVid').onclick=()=>$('file').click();
 $('file').addEventListener('change',e=>loadFile(e.target.files[0]));
 $('bDemo').onclick=()=>{stopCam();bg.pause();mirror=false;resetRun();running=true;setSrc('demo');$('whoN').dataset.def='DEMO';setName();$('play').textContent='❚❚'};
 const app=$('app');
@@ -635,33 +782,33 @@ bg.addEventListener('seeked',()=>{lastSampleT=bg.currentTime-1});
 let muted=false;$('mute').onclick=()=>{muted=!muted;if(gain)gain.gain.value=muted?0:1;$('mute').textContent=muted?'🔇':'🔊'};
 
 /* ---------- loop ---------- */
-let lt=performance.now(),fc=0,ft=0,demoT=0;
+let lt=performance.now(),fc=0,ft=0,demoT=0,frame=0;
 function setTrk(k){if(trkKey!==k){trkKey=k;$('trk').textContent=t_(k)}}
 function loop(now){
-  const dt=Math.min(.1,(now-lt)/1000);lt=now;const t=now/1000;let have=false,aud={db:-90,f0:0};
+  const dt=Math.min(.1,(now-lt)/1000);lt=now;const t=now/1000;let have=false,aud={db:-90,f0:0};frame++;
   if(src==='demo'){
-    if(running)demoT+=dt;demoFace(demoT);have=true;setTrk('trkDemo');
+    if(running)demoT+=dt;demoFace(demoT);have=true;setTrk('trkDemo');fc++;
     const sp=Math.sin(demoT*.7)>-.5;aud={db:sp?-24+Math.sin(demoT*3.1)*5+Math.random()*3:-58,f0:sp?150+Math.sin(demoT*1.7)*28+Math.random()*10:0};
     if(running&&demoT-lastSampleT>=.1){lastSampleT=demoT;takeSample(demoT,aud);if(samples.length>1200){resetRun();demoT=0}}
   }else{
-    // face tracking runs every frame the video has, whether or not anyone is speaking
-    if(fmReady&&!fmBusy&&bg.readyState>=2&&(src==='cam'||!bg.paused||!smInit)){fmBusy=true;fm.send({image:bg}).then(()=>{fmBusy=false;fc++}).catch(()=>fmBusy=false)}
+    if(fmReady&&!fmBusy&&bg.readyState>=2&&(src==='cam'||!bg.paused||!smInit)){const fr=frameForModel();if(fr){fmBusy=true;fm.send({image:fr}).then(()=>{fmBusy=false;fc++;fmErr=0}).catch(()=>{fmBusy=false;if(++fmErr>30)setFM('mFail','')})}}
     have=smInit&&now-lastFace<700&&projectLive();
     setTrk(!fmReady?'trkW':have?'trkOk':'trkNo');
+    if(have)noFaceSince=now;showMsg(fmReady&&!have&&now-noFaceSince>4000?t_('noFaceHelp'):'');
     aud=readAudio();
     const live=src==='cam'?running:!bg.paused,vt=nowT();
     if(live&&vt-lastSampleT>=.1){lastSampleT=vt;takeSample(vt,aud)}
   }
-  if(src==='demo')fc++;
   wave[wi]=clamp((aud.db+60)/50,0,1);wi=(wi+1)%wave.length;
   ft+=dt;if(ft>1){const f=fc/ft;fc=0;ft=0;$('fps').textContent=Math.round(f)+' fps';chip('cFps',f>2?'on':'')}
-  renderAR(t,dt,have);drawHUD(t);renderTwin(t,dt,have);MET.forEach(spark);drawTL();drawWave();
+  renderAR(t,dt,have);drawHUD(t);renderTwin(t,dt,have);
+  if(frame%2===0){drawCharts();drawTL();drawWave()}
   requestAnimationFrame(loop);
 }
 try{if(self!==top)$('dl').hidden=true}catch(e){$('dl').hidden=true}
 applyLang();requestAnimationFrame(loop);
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{if(e.target.id==='camSel')return;t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
