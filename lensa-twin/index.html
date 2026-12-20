@@ -93,6 +93,18 @@ header{grid-column:1/-1;grid-row:1;display:flex;gap:10px;align-items:center;just
 .card h3 b{font-family:var(--hd);font-size:18px;color:var(--ink);font-weight:600}
 .card h3 b small{font-size:11px;color:var(--mu);font-family:Inter;margin-left:2px}
 canvas.cv{width:100%;display:block}
+.met{padding:8px 10px 5px}
+.met .h{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+.met .lab{font-size:11.5px}
+.met .num{font-size:18px}.met .num small{font-size:10.5px;color:var(--mu);font-family:Inter;margin-left:2px}
+.met canvas{width:100%;height:24px;display:block;margin-top:2px}
+.bars{display:grid;gap:5px;margin-top:8px}
+.bar{display:grid;grid-template-columns:8.3em minmax(0,1fr) 2.2em;gap:7px;align-items:center;font-size:12px}
+.bar span:first-child{color:var(--mu)}
+.tr{height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.tr i{display:block;height:100%;width:0;background:var(--cy);border-radius:3px;transition:width .4s}
+.tr i.low{background:var(--am)}
+.bar b{font-family:var(--hd);text-align:right}
 .ed{font-weight:600;font-size:13px;line-height:1.3;margin-top:4px;color:var(--ink)}
 #stTop{font-size:12px;color:var(--mu);margin-top:3px}
 #tw{width:100%;height:170px;display:block;touch-action:none;cursor:grab;border-radius:6px;background:radial-gradient(70% 70% at 50% 45%,#16202b,#0a0d12)}
@@ -111,6 +123,7 @@ canvas.cv{width:100%;display:block}
     </div>
     <div class="ed" id="ed">—</div>
     <div id="stTop"></div>
+    <div class="bars" id="bars"></div>
   </div>
   <div class="gl card">
     <h3><span data-i="radar">Radar kemahiran penyampaian</span></h3>
@@ -128,6 +141,7 @@ canvas.cv{width:100%;display:block}
 </aside>
 
 <aside class="right">
+  <div id="mets" style="display:contents"></div>
   <div class="gl card w2">
     <h3><span data-i="spec">Spektrum suara</span><b id="vDb">—<small>dBFS</small></b></h3>
     <canvas class="cv" id="gSpec" style="height:62px"></canvas>
@@ -246,7 +260,7 @@ const C={cy:'#3fd0c9',pk:'#e5484d',vi:'#5b8def',lm:'#4fb286',am:'#f2b134',or:'#f
 /* ---------- bilingual ---------- */
 const T={
 ms:{tag:'Analisis penyampaian ucapan · digital twin wajah 3D',mIdle:'Model AI',mLoad:'Memuatkan model…',mOk:'Model AI · 478 titik',mFail:'Model gagal dimuat',sim:'data simulasi',live:'video',camLive:'kamera langsung',arH:'HOLOGRAM WAJAH · AR',trkW:'Menjejak…',trkOk:'Wajah dikunci · 478 titik',trkNo:'Mencari wajah…',trkDemo:'Model wajah demo',aTwin:'Twin analisis 3D',pts:'478 titik',mHolo:'Hologram',mWire:'Wayar',mHeat:'Haba',speaking:'Bercakap',silent:'Senyap',
-conf:'Keyakinan & isyarat tekanan',confS:'KEYAKINAN',stressS:'TEKANAN',radar:'Radar kemahiran penyampaian',spec:'Spektrum suara',f0:'Nada suara',poseH:'Pose kepala',yaw:'Pusing',pit:'Dongak',rol:'Condong',ec:'Kontak mata',talk:'Masa bercakap',eyelip:'Bukaan mata & bibir',eye:'Mata',lip:'Bibir',blink:'Kadar kelipan',blinkN:'normal 8–25/min',front:'depan',away:'lari',talkL:'cakap',quiet:'senyap',
+conf:'Keyakinan & isyarat tekanan',confS:'KEYAKINAN',stressS:'TEKANAN',radar:'Radar kemahiran penyampaian',spec:'Spektrum suara',f0:'Nada suara',poseH:'Pose kepala',yaw:'Pusing',pit:'Dongak',rol:'Condong',ec:'Kontak mata',talk:'Masa bercakap',eyelip:'Bukaan mata & bibir',met:{db:'Aras audio',f0:'Nada suara',eye:'Bukaan mata',lip:'Bukaan bibir',roll:'Kecondongan',yaw:'Pusingan kepala',gaze:'Kontak mata',blink:'Kadar kelipan'},eye:'Mata',lip:'Bibir',blink:'Kadar kelipan',blinkN:'normal 8–25/min',front:'depan',away:'lari',talkL:'cakap',quiet:'senyap',
 stressN:'Berbanding baseline anda · tanda tekanan, bukan tanda menipu',cue:{blink:'kelipan meningkat',pitch:'nada naik',gaze:'pandangan lari',fid:'kepala gelisah'},cueTop:'Penyumbang utama',calib:'Menentukur baseline…',
 cam:'Kamera',vid:'Pilih video',demo:'Demo',tl:'Garis masa: keyakinan (teal) · isyarat tekanan (merah) · tekan untuk lompat',rep:'Laporan',find:'Dapatan & cadangan',repH:'Laporan analisis',spk:'Nama penceramah',ctx:'Konteks',spkP:'cth. Pelajar FYP – Kumpulan 3',ctxP:'cth. Pembentangan projek akhir',copy:'Salin laporan',dl:'Muat turun .txt',copied:'Disalin',copyFail:'Pilih teks dan salin secara manual',
 cEye:'BUKAAN MATA',cLip:'BUKAAN BIBIR',cHead:'POSE KEPALA',
@@ -259,7 +273,7 @@ tip:{vol:'Kawal aras suara supaya lebih sekata',pitch:'Suara agak mendatar — v
 strong:'kekuatan penyampaian',lowAt:(t,s)=>`Skor terendah pada ${t} (${s}). Tekan garis masa untuk semak bahagian itu.`,start:'Mulakan kamera, pilih video atau lihat demo untuk mengumpul dapatan.',
 r:{t:'LAPORAN LENSA·TWIN',spk:'Penceramah',ctx:'Konteks',dur:'Tempoh',src:'Sumber',conf:'Keyakinan penyampaian',stress:'Isyarat tekanan',stressN:'(tanda gemuruh/tekanan, bukan pengesan tipu)',peak:'puncak',talk:'Masa bercakap',ec:'Kontak mata',bl:'Kadar kelipan',f0:'Nada purata',sug:'Cadangan',keep:'Kekalkan gaya penyampaian semasa.',n:'Nota: skor mengukur cara penyampaian, bukan kejujuran kandungan.',srcN:{demo:'Demo (data simulasi)',file:'Video',cam:'Kamera langsung'}}},
 en:{tag:'Speech delivery analysis · 3D face digital twin',mIdle:'AI model',mLoad:'Loading model…',mOk:'AI model · 478 points',mFail:'Model failed to load',sim:'simulated data',live:'video',camLive:'live camera',arH:'FACE HOLOGRAM · AR',trkW:'Tracking…',trkOk:'Face locked · 478 points',trkNo:'Looking for a face…',trkDemo:'Demo face model',aTwin:'3D analysis twin',pts:'478 points',mHolo:'Hologram',mWire:'Wireframe',mHeat:'Heat',speaking:'Speaking',silent:'Silent',
-conf:'Confidence & stress cues',confS:'CONFIDENCE',stressS:'STRESS',radar:'Delivery skills radar',spec:'Voice spectrum',f0:'Voice pitch',poseH:'Head pose',yaw:'Turn',pit:'Pitch',rol:'Tilt',ec:'Eye contact',talk:'Speaking time',eyelip:'Eye & lip opening',eye:'Eyes',lip:'Lips',blink:'Blink rate',blinkN:'normal 8–25/min',front:'front',away:'away',talkL:'talk',quiet:'quiet',
+conf:'Confidence & stress cues',confS:'CONFIDENCE',stressS:'STRESS',radar:'Delivery skills radar',spec:'Voice spectrum',f0:'Voice pitch',poseH:'Head pose',yaw:'Turn',pit:'Pitch',rol:'Tilt',ec:'Eye contact',talk:'Speaking time',eyelip:'Eye & lip opening',met:{db:'Audio level',f0:'Voice pitch',eye:'Eye opening',lip:'Lip opening',roll:'Head tilt',yaw:'Head turn',gaze:'Eye contact',blink:'Blink rate'},eye:'Eyes',lip:'Lips',blink:'Blink rate',blinkN:'normal 8–25/min',front:'front',away:'away',talkL:'talk',quiet:'quiet',
 stressN:'Against your own baseline · signs of pressure, not of lying',cue:{blink:'more blinking',pitch:'pitch rising',gaze:'gaze averted',fid:'restless head'},cueTop:'Main contributor',calib:'Calibrating baseline…',
 cam:'Camera',vid:'Choose video',demo:'Demo',tl:'Timeline: confidence (teal) · stress cues (red) · tap to jump',rep:'Report',find:'Findings & suggestions',repH:'Analysis report',spk:'Speaker name',ctx:'Context',spkP:'e.g. FYP student – Group 3',ctxP:'e.g. Final project presentation',copy:'Copy report',dl:'Download .txt',copied:'Copied',copyFail:'Select the text and copy it manually',
 cEye:'EYE OPENING',cLip:'LIP OPENING',cHead:'HEAD POSE',
@@ -274,6 +288,10 @@ r:{t:'LENSA·TWIN REPORT',spk:'Speaker',ctx:'Context',dur:'Duration',src:'Source
 let lang='ms';try{lang=localStorage.getItem('lensaLang')||'ms'}catch(e){}
 const t_=k=>T[lang][k];
 const SUB=['vol','pitch','eye','head','expr','blink'];
+const MET=[{k:'db',u:'dBFS',lo:-60,hi:0},{k:'f0',u:'Hz',lo:60,hi:320},{k:'eye',u:'px',lo:0,hi:null},{k:'lip',u:'px',lo:0,hi:null},{k:'roll',u:'°',lo:-20,hi:20},{k:'yaw',u:'°',lo:-40,hi:40},{k:'gaze',u:'%',lo:0,hi:100},{k:'blink',u:'/min',lo:0,hi:50}];
+const ring={};MET.forEach(m=>ring[m.k]=[]);
+$('mets').innerHTML=MET.map(m=>`<div class="gl met"><div class="h"><span class="lab" id="mn_${m.k}"></span><span class="num" id="v_${m.k}">—<small>${m.u}</small></span></div><canvas id="s_${m.k}"></canvas></div>`).join('');
+$('bars').innerHTML=SUB.map(k=>`<div class="bar"><span id="bn_${k}"></span><span class="tr"><i id="b_${k}"></i></span><b id="bv_${k}">—</b></div>`).join('');
 
 /* ---------- state ---------- */
 let src='demo',running=true,camStart=0,stream=null,mirror=false,fmStatus=null,trkKey='trkDemo',speakNow=false,noFaceSince=0;
@@ -289,6 +307,7 @@ function applyLang(){
   document.querySelectorAll('[data-i]').forEach(e=>{const v=T[lang][e.dataset.i];if(typeof v==='string')e.textContent=v});
   document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=T[lang][e.dataset.ip]);
   $('lMs').setAttribute('aria-pressed',lang==='ms');$('lEn').setAttribute('aria-pressed',lang==='en');
+  MET.forEach(m=>$('mn_'+m.k).textContent=T[lang].met[m.k]);SUB.forEach(k=>$('bn_'+k).textContent=T[lang].subL[k]);
   $('mTxt').textContent=t_(fmStatus||'mIdle');$('whoT').textContent=t_(src==='demo'?'sim':src==='cam'?'camLive':'live');
   $('trk').textContent=t_(trkKey);$('spk1').textContent=t_(speakNow?'speaking':'silent');
   paintScore();renderReport();
@@ -400,6 +419,9 @@ function takeSample(t,a){
   samples.push(s);if(samples.length>6000)samples.shift();
   const fw=win.filter(x=>x.face),l30=samples.filter(x=>x.t>t-30);
   cur={db:a.db,f0:a.f0,ec:fw.length?mean(fw.map(x=>x.ec?1:0)):null,talk:l30.length?mean(l30.map(x=>x.speak?1:0)):null,blink:blinkRate(t)};
+  const vals={db:a.db<-90?null:a.db,f0:a.f0||null,eye:face?s.eye:null,lip:face?s.lip:null,roll:face?s.roll:null,yaw:face?s.yaw:null,gaze:cur.ec==null?null:cur.ec*100,blink:cur.blink};
+  MET.forEach(m=>{const r=ring[m.k],v=vals[m.k];r.push(v);if(r.length>120)r.shift();
+    $('v_'+m.k).firstChild.textContent=v==null||isNaN(v)?'—':(Math.abs(v)<10&&m.k!=='blink'?v.toFixed(1):Math.round(v))});
   push(H.f0,a.f0||null,90);push(H.eye,face?s.eye:null,36);push(H.lip,face?s.lip:null,36);
   $('vDb').firstChild.textContent=a.db<-90?'—':Math.round(a.db);$('vF0').firstChild.textContent=a.f0?Math.round(a.f0):'—';
   $('vEye').textContent=face?s.eye.toFixed(1):'—';$('vLip').textContent=face?s.lip.toFixed(1):'—';
@@ -412,12 +434,21 @@ function editorial(sc,o){
   if(sc>=8.2&&wv>=6.5)return t_('good');if(wk&&wv<6)return T[lang].tip[wk];return sc>=6.5?t_('ok'):t_('weak');
 }
 function paintScore(){
+  SUB.forEach(k=>{const v=lastSub[k];$('b_'+k).style.width=v==null?'0':v*10+'%';$('b_'+k).className=v!=null&&v<6?'low':'';$('bv_'+k).textContent=v==null?'—':v.toFixed(1)});
   $('ed').textContent=editorial(emaScore,lastSub);
   let top=null,tv=.15;for(const k in stCues)if(stCues[k]>tv){tv=stCues[k];top=k}
   $('stTop').textContent=stress==null?(samples.length?t_('calib'):''):(top?t_('cueTop')+': '+T[lang].cue[top]+' · ':'')+t_('stressN');
 }
 
 /* ---------- chart kit ---------- */
+function spark(m){
+  const[g,w,h]=fit($('s_'+m.k)),r=ring[m.k],ok=r.filter(v=>v!=null&&!isNaN(v));if(ok.length<2)return;
+  let lo=m.lo,hi=m.hi;if(hi==null){lo=0;hi=Math.max(...ok)*1.3||1}
+  const Y=v=>h-2-(clamp(v,lo,hi)-lo)/(hi-lo)*(h-4);
+  g.lineWidth=1.4;g.strokeStyle='#3fd0c9';g.beginPath();let st=false;
+  r.forEach((v,i)=>{if(v==null||isNaN(v)){st=false;return}const x=i/119*w;st?g.lineTo(x,Y(v)):g.moveTo(x,Y(v));st=true});g.stroke();
+  const lv=r[r.length-1];if(lv!=null&&!isNaN(lv)){g.fillStyle='#fff';g.beginPath();g.arc((r.length-1)/119*w,Y(lv),2.2,0,7);g.fill()}
+}
 function fit(c){const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return[g,w,h]}
 const F=(px,w)=>`${w||600} ${px}px "IBM Plex Sans Condensed",Inter,sans-serif`;
 function grad(g,x0,y0,x1,y1,stops){const r=g.createLinearGradient(x0,y0,x1,y1);stops.forEach((c,i)=>r.addColorStop(i/(stops.length-1),c));return r}
@@ -531,6 +562,7 @@ function drawTL(){
 }
 tl.addEventListener('click',e=>{if(src!=='file'||!bg.duration)return;const r=tl.getBoundingClientRect();bg.currentTime=(e.clientX-r.left)/r.width*bg.duration});
 function drawCharts(){
+  MET.forEach(spark);
   ringGauge('gConf',emaScore,10,t_('confS'),'/10',[C.cy,C.cy]);
   speedo('gStress',stress,t_('stressS'));
   radar('gRadar',SUB.map(k=>lastSub[k]??null),SUB.map(k=>T[lang].sub[k]));
@@ -727,7 +759,7 @@ const setName=()=>{const n=$('spk').value.trim()||$('whoN').dataset.def||'DEMO';
 ['spk','ctx'].forEach(i=>$(i).addEventListener('input',()=>{renderReport();if(i==='spk')setName()}));
 
 /* ---------- sources ---------- */
-function resetRun(){samples=[];H.f0=[];H.eye=[];H.lip=[];blinkTimes=[];eyeBase=null;emaScore=null;lastSub={};stress=null;stCues={};base0=null;stAcc=[];lastSampleT=-1;faceOk=false;lm=null;smInit=false;wave.fill(0);spec.fill(0);cur={db:-90,f0:0,ec:null,talk:null,blink:0};noFaceSince=performance.now();paintScore()}
+function resetRun(){samples=[];MET.forEach(m=>ring[m.k].length=0);H.f0=[];H.eye=[];H.lip=[];blinkTimes=[];eyeBase=null;emaScore=null;lastSub={};stress=null;stCues={};base0=null;stAcc=[];lastSampleT=-1;faceOk=false;lm=null;smInit=false;wave.fill(0);spec.fill(0);cur={db:-90,f0:0,ec:null,talk:null,blink:0};noFaceSince=performance.now();paintScore()}
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
 function setSrc(s){src=s;['bCam','bVid','bDemo'].forEach(id=>$(id).setAttribute('aria-pressed',id===({cam:'bCam',file:'bVid',demo:'bDemo'})[s]));
   $('whoT').textContent=t_(s==='demo'?'sim':s==='cam'?'camLive':'live');bg.classList.toggle('on',s!=='demo');bg.classList.toggle('mir',mirror);showMsg('');$('camSel').hidden=s!=='cam'||$('camSel').options.length<2}
