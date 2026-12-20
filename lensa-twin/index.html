@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LENSA Twin</title>
+<meta name="claude:search" content="LENSA Twin is a bilingual (Malay/English) speech delivery analyser built around a large 3D digital twin of the speaker's face, floating over the live camera or a chosen video. Side panels show live data: delivery confidence score, voice level and pitch, eye contact, blinking, eye and lip opening, head tilt and turn, with a clickable timeline and a copyable report. Dark holographic HUD look, like a broadcast analysis wall or a face-tracking lab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#03141b;--gl:rgba(4,24,32,.72);--ln:rgba(57,240,214,.22);--cy:#39f0d6;--cy2:#1aa89a;--or:#ff7a3d;--ink:#e2faf6;--mu:#8fb6ba;--hd:"Chakra Petch",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:var(--hd);margin:0;line-height:1.05}
+button,input{font:inherit;color:inherit}
+button{background:rgba(8,41,53,.85);border:1px solid var(--ln);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--cy2)}button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--cy);color:var(--cy);background:rgba(57,240,214,.1)}
+.gl{background:var(--gl);border:1px solid var(--ln);border-radius:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.lab{font-size:12.5px;color:var(--mu)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:300px minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh;gap:12px;padding:12px;position:relative}
+#stage{grid-column:1/-1;grid-row:1/-1;margin:-12px;position:relative;overflow:hidden;background:radial-gradient(70% 60% at 50% 45%,#0b3a46 0,#03141b 75%)}
+#bg,#ov,#tw,.tint{position:absolute;inset:0;width:100%;height:100%}
+#bg{object-fit:cover;filter:saturate(.55) brightness(.62) contrast(1.05);opacity:0;transition:opacity .6s}
+#bg.on{opacity:1}#bg.mir{transform:scaleX(-1)}
+.tint{background:linear-gradient(90deg,rgba(3,20,27,.85),rgba(3,20,27,.15) 30%,rgba(3,20,27,.15) 70%,rgba(3,20,27,.85)),repeating-linear-gradient(0deg,rgba(57,240,214,.035) 0 1px,transparent 1px 4px);pointer-events:none}
+#tw{touch-action:none;cursor:grab}
+header,.left,.right,.dock{position:relative;z-index:2}
+header{grid-column:1/-1;grid-row:1;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center}
+.brand h1{font-size:22px}.brand h1 b{color:var(--cy)}.brand p{margin:0;font-size:12.5px;color:var(--mu)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{font-size:12.5px;padding:5px 10px;border-radius:99px;border:1px solid var(--ln);color:var(--mu);display:flex;gap:6px;align-items:center;background:var(--gl)}
+.chip i{width:8px;height:8px;border-radius:50%;background:#456}
+.chip.on i{background:var(--cy);box-shadow:0 0 8px var(--cy)}.chip.wait i{background:var(--or);animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.3}}
+.lang{display:flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.lang button{border:0;border-radius:0;min-height:38px;padding:0 12px;background:var(--gl)}
+.center{grid-column:2;grid-row:2;position:relative;z-index:1;pointer-events:none}
+.ttl{position:absolute;left:50%;top:0;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.ttl h2{font-size:15px;color:var(--cy);letter-spacing:.02em}.ttl p{margin:2px 0 0;font-size:12px;color:var(--mu)}
+.modes{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:center}
+.modes button{min-height:36px;font-size:12.5px;padding:0 11px}
+.who{position:absolute;left:0;top:0;display:flex;gap:7px;align-items:center;font-family:var(--hd);font-size:13px}
+.rec{width:8px;height:8px;border-radius:50%;background:var(--or);box-shadow:0 0 8px var(--or);animation:bl 1.2s infinite}
+.empty{position:absolute;inset:18% 10%;display:grid;place-items:center;text-align:center;color:var(--mu);pointer-events:none}
+</style>
+<div class="app" id="app">
+<div id="stage">
+  <video id="bg" playsinline preload="auto"></video>
+  <canvas id="ov"></canvas>
+  <div class="tint"></div>
+  <canvas id="tw"></canvas>
+</div>
+
+<header>
+  <div class="brand">
+    <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#39f0d6" stroke-width="1.5" opacity=".5"/><path d="M20 6c-6 0-10 5-10 11 0 7 4 13 10 16 6-3 10-9 10-16 0-6-4-11-10-11z" fill="none" stroke="#39f0d6" stroke-width="1.6"/><circle cx="16" cy="17" r="1.6" fill="#39f0d6"/><circle cx="24" cy="17" r="1.6" fill="#39f0d6"/><path d="M15 25q5 3 10 0" fill="none" stroke="#ff7a3d" stroke-width="1.6"/></svg>
+    <div><h1>LENSA<b>·TWIN</b></h1><p data-i="tag">Analisis penyampaian ucapan · digital twin wajah 3D</p></div>
+  </div>
+  <div class="chips">
+    <span class="chip" id="cModel"><i></i><span id="mTxt" data-i="mIdle">Model AI</span></span>
+    <span class="chip" id="cAudio"><i></i>Audio</span>
+    <span class="chip" id="cFps"><i></i><span id="fps">— fps</span></span>
+    <div class="lang" role="group" aria-label="Bahasa / Language"><button id="lMs" aria-pressed="true">BM</button><button id="lEn" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+
+<div class="center">
+  <div class="who"><span class="rec"></span><b id="whoN">DEMO</b> <span class="lab" id="whoT" data-i="sim">data simulasi</span></div>
+  <div class="ttl"><h2 data-i="twin">DIGITAL TWIN WAJAH</h2><p><span data-i="pts">478 titik</span> · <span data-i="drag">seret untuk pusing</span></p></div>
+  <div class="empty" id="empty"></div>
+  <div class="modes" id="modes">
+    <button data-m="holo" aria-pressed="true" data-i="mHolo">Hologram</button>
+    <button data-m="wire" aria-pressed="false" data-i="mWire">Wayar</button>
+    <button data-m="pts" aria-pressed="false" data-i="mPts">Titik</button>
+    <button data-m="heat" aria-pressed="false" data-i="mHeat">Haba gerakan</button>
+  </div>
+</div>
+
+<style>
+.left,.right{display:grid;gap:10px;align-content:start;overflow:auto;scrollbar-width:none}
+.left{grid-column:1;grid-row:2}.right{grid-column:3;grid-row:2}
+.card{padding:12px 14px}
+.card h3{font-size:13px;color:var(--mu);font-family:Inter;font-weight:600;margin-bottom:8px}
+.sc{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
+.ring{width:96px;height:96px;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:32px}
+.ring small{font-size:12px;color:var(--mu);font-family:Inter}
+.ed{color:var(--cy);font-weight:600;font-size:13.5px;line-height:1.3}
+.bars{display:grid;gap:6px;margin-top:10px}
+.bar{display:grid;grid-template-columns:8.3em minmax(0,1fr) 2.2em;gap:7px;align-items:center;font-size:12.5px}
+.bar span:first-child{color:var(--mu)}
+.tr{height:6px;border-radius:9px;background:rgba(57,240,214,.1);overflow:hidden}
+.tr i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy2),var(--cy));border-radius:9px;transition:width .4s}
+.tr i.low{background:linear-gradient(90deg,#b44a1c,var(--or))}
+.bar b{font-family:var(--hd);text-align:right}
+.pose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pose div{border:1px solid var(--ln);border-radius:10px;padding:7px 10px}
+.pose .num{font-size:21px;display:block}.num.w{color:var(--or)}
+.met{padding:9px 12px 6px}
+.met .h{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.met .num{font-size:19px}.met .num small{font-size:11.5px;color:var(--mu);font-family:Inter;margin-left:3px}
+.met canvas{width:100%;height:30px;display:block;margin-top:3px}
+</style>
+<aside class="left">
+  <div class="gl card">
+    <h3 data-i="conf">Keyakinan penyampaian</h3>
+    <div class="sc">
+      <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(57,240,214,.12)" stroke-width="8"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#39f0d6" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg><div class="num"><span id="sc">—</span><small>/10</small></div></div>
+      <div class="ed" id="ed">—</div>
+    </div>
+    <div class="bars" id="bars"></div>
+  </div>
+  <div class="gl card">
+    <h3 data-i="poseH">Pose kepala & pandangan</h3>
+    <div class="pose">
+      <div><span class="lab" data-i="yaw">Pusingan</span><span class="num" id="tYaw">0°</span></div>
+      <div><span class="lab" data-i="pit">Dongak</span><span class="num" id="tPit">0°</span></div>
+      <div><span class="lab" data-i="rol">Condong</span><span class="num" id="tRol">0°</span></div>
+      <div><span class="lab" data-i="gaze">Pandangan</span><span class="num" id="tGaz">—</span></div>
+    </div>
+  </div>
+</aside>
+<aside class="right" id="mets"></aside>
+
+<style>
+.dock{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px}
+.src,.act{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tlw{display:grid;gap:3px}
+.tlw .h{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mu)}
+#tl{width:100%;height:54px;display:block;cursor:pointer}
+.go{background:var(--cy);color:#022;border-color:var(--cy);font-weight:600}
+@media(max-width:1100px){.dock{grid-template-columns:minmax(0,1fr) auto}.tlw{grid-column:1/-1;grid-row:2}}
+@media(max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 62vh auto auto auto;height:auto}
+  #stage{grid-row:2;grid-column:1;margin:0 -12px}
+  header{grid-row:1}.center{grid-column:1;grid-row:2;margin:10px 0}
+  .dock{grid-row:3}.left{grid-row:4;grid-column:1;overflow:visible}.right{grid-row:5;grid-column:1;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+  .ttl{top:30px}
+}
+@media(max-width:600px){.dock{grid-template-columns:minmax(0,1fr)}.tlw{grid-row:auto}.src,.act{flex-wrap:nowrap}.src button,.act button{flex:1;padding:0 8px}}
+</style>
+<div class="gl dock">
+  <div class="src">
+    <button id="bCam" aria-pressed="false" data-i="cam">Kamera</button>
+    <button id="bVid" aria-pressed="false" data-i="vid">Pilih video</button>
+    <button id="bDemo" aria-pressed="true" data-i="demo">Demo</button>
+    <input type="file" id="file" accept="video/*" hidden>
+  </div>
+  <div class="tlw">
+    <div class="h"><span data-i="tl">Garis masa keyakinan · tekan untuk lompat</span><span id="vt">00:00</span></div>
+    <canvas id="tl"></canvas>
+  </div>
+  <div class="act">
+    <button id="play" class="go">❚❚</button>
+    <button id="mute" aria-label="Mute">🔊</button>
+    <button id="bRep" data-i="rep">Laporan</button>
+  </div>
+</div>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;z-index:10;background:rgba(1,8,11,.7);display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.mbox{width:min(920px,100%);max-height:92vh;overflow:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;background:#051c25}
+.mbox h2{font-size:20px;margin-bottom:10px}
+@media(max-width:760px){.mbox{grid-template-columns:minmax(0,1fr)}}
+.ins{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.ins li{padding:8px 11px;border-radius:10px;background:#03141b;border-left:3px solid var(--cy)}.ins li.w{border-left-color:var(--or)}
+.fld{display:grid;gap:4px;margin-bottom:9px}
+.fld input{background:#03141b;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-size:16px}
+#repT{white-space:pre-wrap;background:#03141b;border:1px solid var(--ln);border-radius:10px;padding:11px;font-size:12.5px;max-height:240px;overflow:auto;margin:10px 0 0}
+.note{font-size:12.5px;color:var(--mu);margin-top:12px}
+.x{position:sticky;top:0;float:right}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mh">
+  <div class="gl mbox">
+    <div>
+      <h2 id="mh" data-i="find">Dapatan & cadangan</h2>
+      <ul class="ins" id="ins"></ul>
+      <p class="note" data-i="note">LENSA·TWIN mengukur cara seseorang menyampaikan (suara, pandangan, gerak kepala, ekspresi), bukan sama ada kata-katanya benar. Tiada sistem AI yang boleh mengesan tipu dengan boleh dipercayai — gunakan skor ini untuk latihan pembentangan, bukan untuk menilai kejujuran.</p>
+    </div>
+    <div>
+      <button class="x" id="mClose" aria-label="Tutup / Close">✕</button>
+      <h2 data-i="repH">Laporan analisis</h2>
+      <div class="fld"><label class="lab" for="spk" data-i="spk">Nama penceramah</label><input id="spk" data-ip="spkP" placeholder="cth. Pelajar FYP – Kumpulan 3"></div>
+      <div class="fld"><label class="lab" for="ctx" data-i="ctx">Konteks</label><input id="ctx" data-ip="ctxP" placeholder="cth. Pembentangan projek akhir"></div>
+      <button id="copy" data-i="copy">Salin laporan</button> <button id="dl" data-i="dl">Muat turun .txt</button> <span class="lab" id="copied"></span>
+      <pre id="repT"></pre>
+    </div>
+  </div>
+</div>
+
+<script src="three.min.js"></script>
+<script src="canon.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const fmt=s=>{s=Math.max(0,s|0);return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const chip=(id,c)=>{$(id).className='chip '+(c||'')};
+
+/* ---------- bilingual ---------- */
+const T={
+ms:{tag:'Analisis penyampaian ucapan · digital twin wajah 3D',mIdle:'Model AI',mLoad:'Memuatkan model…',mOk:'Model AI · 478 titik',mFail:'Model gagal dimuat',sim:'data simulasi',live:'analisis langsung',camLive:'kamera langsung',twin:'DIGITAL TWIN WAJAH',pts:'478 titik',drag:'seret untuk pusing',mHolo:'Hologram',mWire:'Wayar',mPts:'Titik',mHeat:'Haba gerakan',conf:'Keyakinan penyampaian',poseH:'Pose kepala & pandangan',yaw:'Pusingan',pit:'Dongak',rol:'Condong',gaze:'Pandangan',fwd:'Ke depan',away:'Lari',cam:'Kamera',vid:'Pilih video',demo:'Demo',tl:'Garis masa keyakinan · tekan untuk lompat',rep:'Laporan',find:'Dapatan & cadangan',repH:'Laporan analisis',spk:'Nama penceramah',ctx:'Konteks',spkP:'cth. Pelajar FYP – Kumpulan 3',ctxP:'cth. Pembentangan projek akhir',copy:'Salin laporan',dl:'Muat turun .txt',copied:'Disalin',copyFail:'Pilih teks dan salin secara manual',
+note:'LENSA·TWIN mengukur cara seseorang menyampaikan (suara, pandangan, gerak kepala, ekspresi), bukan sama ada kata-katanya benar. Tiada sistem AI yang boleh mengesan tipu dengan boleh dipercayai — gunakan skor ini untuk latihan pembentangan, bukan untuk menilai kejujuran.',
+camErr:'Kamera tidak dapat dibuka di sini. Benarkan akses kamera, atau buka versi GitHub Pages (https).',noFace:'Wajah tidak dikesan',wait:'Menunggu suara & wajah…',
+good:'Penyampaian yakin dan stabil',ok:'Penyampaian baik, ada ruang penambahbaikan',weak:'Penyampaian kurang konsisten',
+sub:{vol:'Kestabilan suara',pitch:'Variasi nada',eye:'Kontak mata',head:'Kestabilan kepala',expr:'Artikulasi',blink:'Kadar kelipan'},
+met:{db:'Aras audio',f0:'Nada suara',eye:'Bukaan mata',lip:'Bukaan bibir',roll:'Kecondongan',yaw:'Pusingan kepala',gaze:'Kontak mata',blink:'Kadar kelipan'},
+tip:{vol:'Kawal aras suara supaya lebih sekata',pitch:'Suara agak mendatar — variasikan nada',eye:'Tingkatkan kontak mata dengan audiens/kamera',head:'Gerakan kepala agak banyak — tenangkan postur',expr:'Buka mulut lebih jelas semasa menyebut',blink:'Kadar kelipan di luar julat biasa'},
+strong:'kekuatan penyampaian',lowAt:(t,s)=>`Skor terendah pada ${t} (${s}). Tekan garis masa untuk semak bahagian itu.`,start:'Mulakan kamera, pilih video atau lihat demo untuk mengumpul dapatan.',
+empty:'Tekan Kamera untuk analisis langsung, atau Pilih video. Semua analisis berjalan dalam peranti anda.',
+r:{t:'LAPORAN LENSA·TWIN',spk:'Penceramah',ctx:'Konteks',dur:'Tempoh',src:'Sumber',conf:'Keyakinan penyampaian',peak:'puncak',talk:'Masa bercakap',ec:'Kontak mata',bl:'Kadar kelipan',f0:'Nada purata',sug:'Cadangan',keep:'Kekalkan gaya penyampaian semasa.',n:'Nota: skor mengukur cara penyampaian, bukan kejujuran kandungan.',srcN:{demo:'Demo (data simulasi)',file:'Video',cam:'Kamera langsung'}}},
+en:{tag:'Speech delivery analysis · 3D face digital twin',mIdle:'AI model',mLoad:'Loading model…',mOk:'AI model · 478 points',mFail:'Model failed to load',sim:'simulated data',live:'live analysis',camLive:'live camera',twin:'FACE DIGITAL TWIN',pts:'478 points',drag:'drag to rotate',mHolo:'Hologram',mWire:'Wireframe',mPts:'Points',mHeat:'Motion heat',conf:'Delivery confidence',poseH:'Head pose & gaze',yaw:'Turn',pit:'Pitch',rol:'Tilt',gaze:'Gaze',fwd:'Forward',away:'Away',cam:'Camera',vid:'Choose video',demo:'Demo',tl:'Confidence timeline · tap to jump',rep:'Report',find:'Findings & suggestions',repH:'Analysis report',spk:'Speaker name',ctx:'Context',spkP:'e.g. FYP student – Group 3',ctxP:'e.g. Final project presentation',copy:'Copy report',dl:'Download .txt',copied:'Copied',copyFail:'Select the text and copy it manually',
+note:'LENSA·TWIN measures how someone delivers (voice, gaze, head movement, expression), not whether their words are true. No AI system can reliably detect lying — use this score for presentation practice, not to judge honesty.',
+camErr:'The camera cannot open here. Allow camera access, or open the GitHub Pages (https) version.',noFace:'No face detected',wait:'Waiting for voice & face…',
+good:'Confident, steady delivery',ok:'Good delivery, room to improve',weak:'Inconsistent delivery',
+sub:{vol:'Voice steadiness',pitch:'Pitch variety',eye:'Eye contact',head:'Head stability',expr:'Articulation',blink:'Blink rate'},
+met:{db:'Audio level',f0:'Voice pitch',eye:'Eye opening',lip:'Lip opening',roll:'Head tilt',yaw:'Head turn',gaze:'Eye contact',blink:'Blink rate'},
+tip:{vol:'Keep your voice level more even',pitch:'Voice is rather flat — vary your pitch',eye:'Make more eye contact with the audience/camera',head:'Lots of head movement — settle your posture',expr:'Open your mouth more clearly when speaking',blink:'Blink rate is outside the usual range'},
+strong:'a delivery strength',lowAt:(t,s)=>`Lowest score at ${t} (${s}). Tap the timeline to review that part.`,start:'Start the camera, choose a video or watch the demo to collect findings.',
+empty:'Tap Camera for live analysis, or Choose video. All analysis runs on your device.',
+r:{t:'LENSA·TWIN REPORT',spk:'Speaker',ctx:'Context',dur:'Duration',src:'Source',conf:'Delivery confidence',peak:'peak',talk:'Speaking time',ec:'Eye contact',bl:'Blink rate',f0:'Average pitch',sug:'Suggestions',keep:'Keep your current delivery style.',n:'Note: the score measures delivery, not the truth of the content.',srcN:{demo:'Demo (simulated data)',file:'Video',cam:'Live camera'}}}};
+let lang='ms';try{lang=localStorage.getItem('lensaLang')||'ms'}catch(e){}
+const t_=k=>T[lang][k];
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i]').forEach(e=>{const v=T[lang][e.dataset.i];if(typeof v==='string')e.textContent=v});
+  document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=T[lang][e.dataset.ip]);
+  $('lMs').setAttribute('aria-pressed',lang==='ms');$('lEn').setAttribute('aria-pressed',lang==='en');
+  SUB.forEach(k=>$('bn_'+k).textContent=T[lang].sub[k]);MET.forEach(m=>$('mn_'+m.k).textContent=T[lang].met[m.k]);
+  $('mTxt').textContent=fmStatus?t_(fmStatus):t_('mIdle');
+  $('whoT').textContent=t_(src==='demo'?'sim':src==='cam'?'camLive':'live');
+  $('empty').textContent=src==='demo'?'':'';
+  paintScore();renderReport();
+}
+const setLang=l=>{lang=l;try{localStorage.setItem('lensaLang',l)}catch(e){}applyLang()};
+$('lMs').onclick=()=>setLang('ms');$('lEn').onclick=()=>setLang('en');
+
+/* ---------- panels ---------- */
+const MET=[{k:'db',u:'dBFS',lo:-60,hi:0},{k:'f0',u:'Hz',lo:60,hi:320},{k:'eye',u:'px',lo:0,hi:null},{k:'lip',u:'px',lo:0,hi:null},{k:'roll',u:'°',lo:-20,hi:20},{k:'yaw',u:'°',lo:-40,hi:40},{k:'gaze',u:'%',lo:0,hi:100},{k:'blink',u:'/min',lo:0,hi:50}];
+$('mets').innerHTML=MET.map(m=>`<div class="gl met"><div class="h"><span class="lab" id="mn_${m.k}"></span><span class="num" id="v_${m.k}">—<small>${m.u}</small></span></div><canvas id="s_${m.k}"></canvas></div>`).join('');
+const SUB=['vol','pitch','eye','head','expr','blink'];
+$('bars').innerHTML=SUB.map(k=>`<div class="bar"><span id="bn_${k}"></span><span class="tr"><i id="b_${k}"></i></span><b id="bv_${k}">—</b></div>`).join('');
+
+/* ---------- state ---------- */
+let src='demo',running=true,camStart=0,stream=null,mirror=false,fmStatus=null;
+let samples=[],ring={},lastSampleT=-1,lm=null,faceOk=false,blinkTimes=[],eyeBase=null,inBlink=false,emaScore=null,lastSub={};
+MET.forEach(m=>ring[m.k]=[]);
+const pose={yaw:0,pit:0,rol:0,gx:0,gy:0,eye:0,eyeN:0,lip:0};
+const bg=$('bg'),ov=$('ov'),octx=ov.getContext('2d');
+
+/* ---------- audio ---------- */
+let actx,an,gain,elSrc,micSrc,buf;
+function ensureAudio(){
+  if(actx)return;
+  try{actx=new (window.AudioContext||window.webkitAudioContext)();an=actx.createAnalyser();an.fftSize=2048;gain=actx.createGain();gain.connect(actx.destination);buf=new Float32Array(an.fftSize)}catch(e){}
+}
+function routeFile(){ensureAudio();if(!actx)return;try{micSrc&&micSrc.disconnect();if(!elSrc){elSrc=actx.createMediaElementSource(bg)}elSrc.disconnect();elSrc.connect(an);an.disconnect();an.connect(gain);chip('cAudio','on')}catch(e){}}
+function routeMic(s){ensureAudio();if(!actx)return;try{elSrc&&elSrc.disconnect();an.disconnect();micSrc=actx.createMediaStreamSource(s);micSrc.connect(an);chip('cAudio',s.getAudioTracks().length?'on':'')}catch(e){}}
+function readAudio(){
+  if(!an||src==='demo')return{db:-90,f0:0};
+  an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];
+  const db=20*Math.log10(Math.sqrt(s/buf.length)+1e-9);return{db,f0:db>-42?pitch(buf,actx.sampleRate):0};
+}
+function pitch(b,sr){const n=b.length/2,minL=sr/380|0,maxL=sr/70|0;let best=0,bl=0;
+  for(let l=minL;l<=maxL;l++){let c=0,e1=0,e2=0;for(let i=0;i<n;i+=2){c+=b[i]*b[i+l];e1+=b[i]*b[i];e2+=b[i+l]*b[i+l]}const r=c/Math.sqrt(e1*e2+1e-12);if(r>best){best=r;bl=l}}
+  return best>.55?sr/bl:0}
+
+/* ---------- face model ---------- */
+let fm=null,fmBusy=false,fmReady=false;
+function setFM(s,c){fmStatus=s;chip('cModel',c);$('mTxt').textContent=t_(s)}
+function loadFM(){
+  if(fm)return;setFM('mLoad','wait');
+  const s=document.createElement('script');s.src='mp/face_mesh.js';
+  s.onload=()=>{try{
+    fm=new FaceMesh({locateFile:f=>'mp/'+f+(/\.(binarypb|data)$/.test(f)?'.txt':'')});
+    fm.setOptions({maxNumFaces:1,refineLandmarks:true,minDetectionConfidence:.5,minTrackingConfidence:.5});
+    fm.onResults(onFace);
+    fm.initialize().then(()=>{fmReady=true;setFM('mOk','on')}).catch(()=>setFM('mFail',''));
+  }catch(e){setFM('mFail','')}};
+  s.onerror=()=>setFM('mFail','');document.head.appendChild(s);
+}
+const d2=(a,b,W,H)=>Math.hypot((a.x-b.x)*W,(a.y-b.y)*H);
+function onFace(r){
+  const L=r.multiFaceLandmarks&&r.multiFaceLandmarks[0];faceOk=!!L;if(!L)return;lm=L;
+  const W=bg.videoWidth,H=bg.videoHeight,P=i=>L[i],m=mirror?-1:1;
+  pose.rol=m*Math.atan2((P(263).y-P(33).y)*H,(P(263).x-P(33).x)*W)*57.3;
+  pose.yaw=m*Math.atan2((P(454).z-P(234).z)*W,(P(454).x-P(234).x)*W)*57.3;
+  pose.pit=Math.atan2((P(152).z-P(10).z)*W,(P(152).y-P(10).y)*H)*57.3;
+  if(L.length>473){pose.gx=((P(468).x-P(33).x)/(P(133).x-P(33).x)-.5+(P(473).x-P(362).x)/(P(263).x-P(362).x)-.5)/2}
+  pose.eye=(d2(P(159),P(145),W,H)+d2(P(386),P(374),W,H))/2;pose.eyeN=pose.eye/d2(P(234),P(454),W,H);pose.lip=d2(P(13),P(14),W,H);
+  const cx=(L[234].x+L[454].x)/2*W,cy=(L[10].y+L[152].y)/2*H,s=Math.hypot((L[454].x-L[234].x)*W,(L[454].y-L[234].y)*H,(L[454].z-L[234].z)*W)||1;
+  for(let i=0;i<Math.min(N,L.length);i++){pos[i*3]=m*(L[i].x*W-cx)/s;pos[i*3+1]=-(L[i].y*H-cy)/s;pos[i*3+2]=-(L[i].z*W)/s}
+}
+
+/* ---------- scoring ---------- */
+const mean=a=>a.reduce((s,x)=>s+x,0)/(a.length||1);
+const sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))};
+function band(x,a,b,c,d){if(x<=a||x>=d)return 0;if(x<b)return(x-a)/(b-a);if(x<=c)return 1;return(d-x)/(d-c)}
+function subScores(win,t){
+  const sp=win.filter(s=>s.speak),o={};
+  if(sp.length>3){
+    o.vol=10*(.55*band(mean(sp.map(s=>s.db)),-50,-32,-10,-2)+.45*band(sd(sp.map(s=>s.db)),-1,0,7,16));
+    const f=sp.map(s=>s.f0).filter(x=>x>0);
+    if(f.length>3)o.pitch=10*clamp(.25+.75*band(sd(f.map(x=>12*Math.log2(x/100))),.4,1.6,5,9),0,1);
+    o.expr=10*clamp(.2+.8*band(sd(sp.map(s=>s.lipN||0))*100,.2,1.2,6,14),0,1);
+  }
+  const fc=win.filter(s=>s.face);
+  if(fc.length>3){
+    o.eye=10*mean(fc.map(s=>s.ec?1:0));
+    let j=0;for(let i=1;i<fc.length;i++)j+=Math.abs(fc[i].yaw-fc[i-1].yaw)+Math.abs(fc[i].pit-fc[i-1].pit)+Math.abs(fc[i].roll-fc[i-1].roll);
+    o.head=10*clamp(.35+.65*band(j/fc.length,0,.4,2.2,6),0,1);
+    if(t>=15)o.blink=10*clamp(.3+.7*band(blinkRate(t),0,6,26,50),0,1);
+  }
+  return o;
+}
+const W8={vol:.2,pitch:.15,eye:.22,head:.15,expr:.13,blink:.15};
+const overall=o=>{let s=0,w=0;for(const k in o){s+=o[k]*W8[k];w+=W8[k]}return w?s/w:null};
+const blinkRate=t=>blinkTimes.filter(b=>b>t-30&&b<=t).length*60/Math.min(30,Math.max(5,t));
+
+function takeSample(t,a){
+  const face=src==='demo'?true:faceOk,s={t,db:a.db,f0:a.f0,speak:a.db>-42,face};
+  if(face){
+    Object.assign(s,{eye:pose.eye,lip:pose.lip,lipN:pose.lip/Math.max(1,pose.eye*6),roll:pose.rol,yaw:pose.yaw,pit:pose.pit,ec:Math.abs(pose.yaw)<16&&Math.abs(pose.gx)<.16});
+    if(pose.eyeN){eyeBase=eyeBase==null?pose.eyeN:eyeBase*.97+pose.eyeN*.03;
+      if(!inBlink&&pose.eyeN<eyeBase*.55){inBlink=true;blinkTimes.push(t)}else if(inBlink&&pose.eyeN>eyeBase*.75)inBlink=false}
+  }
+  const win=samples.filter(x=>x.t>t-6&&x.t<=t).concat(s),sub=subScores(win,t),o=overall(sub);
+  if(o!=null){emaScore=emaScore==null?o:emaScore*.85+o*.15;s.score=emaScore;lastSub=sub}
+  samples.push(s);if(samples.length>6000)samples.shift();
+  const fw=win.filter(x=>x.face),vals={db:a.db<-90?null:a.db,f0:a.f0||null,eye:face?s.eye:null,lip:face?s.lip:null,roll:face?s.roll:null,yaw:face?s.yaw:null,gaze:fw.length?mean(fw.map(x=>x.ec?100:0)):null,blink:blinkRate(t)};
+  MET.forEach(m=>{const r=ring[m.k],v=vals[m.k];r.push(v);if(r.length>120)r.shift();
+    $('v_'+m.k).firstChild.textContent=v==null||isNaN(v)?'—':(Math.abs(v)<10&&m.k!=='blink'?v.toFixed(1):Math.round(v))});
+  paintScore();
+}
+function editorial(sc,o){
+  if(sc==null)return src!=='demo'&&!faceOk&&fmReady?t_('noFace'):t_('wait');
+  let wk=null,wv=11;for(const k in o)if(o[k]<wv){wv=o[k];wk=k}
+  if(sc>=8.2&&wv>=6.5)return t_('good');if(wk&&wv<6)return T[lang].tip[wk];return sc>=6.5?t_('ok'):t_('weak');
+}
+function paintScore(){
+  const sc=emaScore;$('sc').textContent=sc==null?'—':sc.toFixed(1);
+  $('arc').style.strokeDashoffset=sc==null?276.5:276.5*(1-sc/10);$('arc').style.stroke=sc!=null&&sc<6?'#ff7a3d':'#39f0d6';
+  SUB.forEach(k=>{const v=lastSub[k];$('b_'+k).style.width=v==null?'0':v*10+'%';$('b_'+k).className=v!=null&&v<6?'low':'';$('bv_'+k).textContent=v==null?'—':v.toFixed(1)});
+  $('ed').textContent=editorial(sc,lastSub);
+}
+
+/* ---------- small charts ---------- */
+function fit(c){const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return[g,w,h]}
+function spark(m){
+  const[g,w,h]=fit($('s_'+m.k)),r=ring[m.k],ok=r.filter(v=>v!=null&&!isNaN(v));if(ok.length<2)return;
+  let lo=m.lo,hi=m.hi;if(hi==null){lo=0;hi=Math.max(...ok)*1.3||1}
+  const Y=v=>h-2-(clamp(v,lo,hi)-lo)/(hi-lo)*(h-4);
+  g.lineWidth=1.5;g.strokeStyle='#39f0d6';g.beginPath();let st=false;
+  r.forEach((v,i)=>{if(v==null||isNaN(v)){st=false;return}const x=i/119*w;st?g.lineTo(x,Y(v)):g.moveTo(x,Y(v));st=true});g.stroke();
+  const lv=r[r.length-1];if(lv!=null&&!isNaN(lv)){g.fillStyle='#fff';g.beginPath();g.arc((r.length-1)/119*w,Y(lv),2.3,0,7);g.fill()}
+}
+const tl=$('tl');
+function nowT(){return src==='file'?bg.currentTime:src==='cam'?(performance.now()-camStart)/1000:(samples.at(-1)||{t:0}).t}
+function drawTL(){
+  const[g,w,h]=fit(tl),ct=nowT(),D=src==='file'?(bg.duration||1):Math.max(60,ct+5),X=t=>t/D*w,Y=v=>h-8-(v/10)*(h-12);
+  g.fillStyle='rgba(57,240,214,.07)';g.fillRect(0,0,w,h);
+  g.fillStyle='#1f6070';samples.forEach(s=>{if(s.speak)g.fillRect(X(s.t),h-5,Math.max(1,w/D*.12),4)});
+  g.strokeStyle='rgba(57,240,214,.15)';[5].forEach(v=>{g.beginPath();g.moveTo(0,Y(v));g.lineTo(w,Y(v));g.stroke()});
+  const p=samples.filter(s=>s.score!=null);
+  if(p.length>1){const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#39f0d655');gr.addColorStop(1,'#39f0d600');
+    g.beginPath();g.moveTo(X(p[0].t),Y(0));p.forEach(s=>g.lineTo(X(s.t),Y(s.score)));g.lineTo(X(p.at(-1).t),Y(0));g.fillStyle=gr;g.fill();
+    g.beginPath();p.forEach((s,i)=>i?g.lineTo(X(s.t),Y(s.score)):g.moveTo(X(s.t),Y(s.score)));g.strokeStyle='#39f0d6';g.lineWidth=1.8;g.stroke()}
+  g.fillStyle='#ff7a3d';blinkTimes.forEach(b=>g.fillRect(X(b)-1,2,2,6));
+  g.strokeStyle='#fff';g.lineWidth=1;g.beginPath();g.moveTo(X(ct),0);g.lineTo(X(ct),h);g.stroke();
+  $('vt').textContent=fmt(ct)+(src==='file'?' / '+fmt(bg.duration||0):'');
+}
+tl.addEventListener('click',e=>{if(src!=='file'||!bg.duration)return;const r=tl.getBoundingClientRect();bg.currentTime=(e.clientX-r.left)/r.width*bg.duration});
+
+/* ---------- 2D overlay on background ---------- */
+let TESS=[];
+function drawOverlay(){
+  const[g,w,h]=fit(ov);if(src==='demo'||!lm||!faceOk||!bg.videoWidth)return;
+  const vw=bg.videoWidth,vh=bg.videoHeight,s=Math.max(w/vw,h/vh),ox=(w-vw*s)/2,oy=(h-vh*s)/2;
+  const P=i=>{let x=ox+lm[i].x*vw*s;if(mirror)x=w-x;return[x,oy+lm[i].y*vh*s]};
+  g.strokeStyle='rgba(57,240,214,.22)';g.lineWidth=.6;g.beginPath();
+  for(let i=0;i<TESS.length;i+=2){const a=P(TESS[i]),b=P(TESS[i+1]);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke();
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<468;i+=3){const p=P(i);x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
+  const pd=(x1-x0)*.12,c=(x1-x0)*.18;x0-=pd;y0-=pd;x1+=pd;y1+=pd;
+  g.strokeStyle='#39f0d6';g.lineWidth=2;g.beginPath();
+  [[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]].forEach(([x,y,dx,dy])=>{g.moveTo(x+dx*c,y);g.lineTo(x,y);g.lineTo(x,y+dy*c)});g.stroke();
+  if(lm.length>473){g.strokeStyle='#ff7a3d';[468,473].forEach(i=>{const p=P(i);g.beginPath();g.arc(p[0],p[1],3.5,0,7);g.stroke()})}
+}
+
+/* ---------- 3D digital twin ---------- */
+const tw=$('tw'),R=new THREE.WebGLRenderer({canvas:tw,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.01,50);cam.position.set(0,.05,3.6);
+const root=new THREE.Group(),face=new THREE.Group();scene.add(root);root.add(face);
+const CV=CANON.v,CF=CANON.f,NB=468,N=478;
+const cw=Math.hypot(CV[454*3]-CV[234*3],CV[454*3+1]-CV[234*3+1]);let cyy=0;for(let i=0;i<NB;i++)cyy+=CV[i*3+1];cyy/=NB;
+const base=new Float32Array(N*3);for(let i=0;i<NB;i++){base[i*3]=CV[i*3]/cw;base[i*3+1]=(CV[i*3+1]-cyy)/cw;base[i*3+2]=CV[i*3+2]/cw-.3}
+for(let i=NB;i<N;i++){const s=i<473?33:263;base.set(base.subarray(s*3,s*3+3),i*3)}
+const pos=new Float32Array(base),prev=new Float32Array(base),col=new Float32Array(N*3),spd=new Float32Array(N);
+const geoP=new THREE.BufferGeometry();geoP.setAttribute('position',new THREE.BufferAttribute(pos,3));geoP.setAttribute('color',new THREE.BufferAttribute(col,3));
+const dot=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.25,'#ffffffcc');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const AB=THREE.AdditiveBlending;
+const matP=new THREE.PointsMaterial({size:.028,map:dot,vertexColors:true,transparent:true,depthWrite:false,blending:AB});face.add(new THREE.Points(geoP,matP));
+const es=new Set();for(let i=0;i<CF.length;i+=3)for(let k=0;k<3;k++){const a=CF[i+k],b=CF[i+(k+1)%3];es.add(a<b?a*1000+b:b*1000+a)}
+es.forEach(k=>TESS.push(k/1000|0,k%1000));
+const geoL=new THREE.BufferGeometry();geoL.setAttribute('position',geoP.getAttribute('position'));geoL.setAttribute('color',geoP.getAttribute('color'));geoL.setIndex(TESS);
+const matL=new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.42,depthWrite:false,blending:AB});const lines=new THREE.LineSegments(geoL,matL);face.add(lines);
+const geoM=new THREE.BufferGeometry();geoM.setAttribute('position',geoP.getAttribute('position'));geoM.setIndex(Array.from(CF));geoM.computeVertexNormals();
+const skin=new THREE.Mesh(geoM,new THREE.MeshPhongMaterial({color:0x0d6f72,emissive:0x05343a,specular:0x7ffff0,shininess:60,transparent:true,opacity:.34,side:THREE.DoubleSide,flatShading:true,depthWrite:false}));face.add(skin);
+scene.add(new THREE.AmbientLight(0x4fd8d0,.6));const dl=new THREE.DirectionalLight(0xffffff,1.4);dl.position.set(1,1.5,2);scene.add(dl);const dl2=new THREE.DirectionalLight(0xff7a3d,.7);dl2.position.set(-2,-.5,1);scene.add(dl2);
+const scan=new THREE.Mesh(new THREE.TorusGeometry(.62,.004,8,96),new THREE.MeshBasicMaterial({color:0x39f0d6,transparent:true,opacity:.8,blending:AB}));scan.rotation.x=Math.PI/2;root.add(scan);
+const plinth=new THREE.Group();plinth.position.y=-1.05;scene.add(plinth);
+[[.55,.6,.5],[.72,.735,.35],[.9,.905,.25]].forEach(([a,b,o],i)=>{const m=new THREE.Mesh(new THREE.RingGeometry(a,b,96,1,0,Math.PI*(i==1?1.6:2)),new THREE.MeshBasicMaterial({color:i==1?0xff7a3d:0x39f0d6,transparent:true,opacity:o,side:THREE.DoubleSide,blending:AB}));m.rotation.x=-Math.PI/2;plinth.add(m)});
+plinth.add(new THREE.PolarGridHelper(1.6,24,8,64,0x11414f,0x0b3340));
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,1.9,48,1,true),new THREE.MeshBasicMaterial({color:0x39f0d6,transparent:true,opacity:.05,side:THREE.DoubleSide,depthWrite:false,blending:AB}));beam.position.y=.95;plinth.add(beam);
+const DN=500,dp=new Float32Array(DN*3);for(let i=0;i<DN;i++){const r=.8+Math.random()*2.4,a=Math.random()*6.28;dp[i*3]=Math.cos(a)*r;dp[i*3+1]=Math.random()*3-1.4;dp[i*3+2]=Math.sin(a)*r-.5}
+const dust=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(dp,3)),new THREE.PointsMaterial({size:.012,color:0x39f0d6,transparent:true,opacity:.5,map:dot,depthWrite:false,blending:AB}));scene.add(dust);
+
+let tmode='holo';
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tmode=b.dataset.m;[...$('modes').children].forEach(x=>x.setAttribute('aria-pressed',x===b));skin.visible=tmode==='holo';lines.visible=tmode!=='pts';matL.opacity=tmode==='wire'?.75:.42;matP.size=tmode==='pts'?.04:.028});
+
+function demoTwin(t){
+  const jaw=Math.max(0,Math.sin(t*5.2)*Math.sin(t*1.3))*.09,bl=(t%4.1)<.14,my=base[14*3+1];
+  for(let i=0;i<NB;i++){let y=base[i*3+1];if(y<my)y-=jaw*clamp((my-y)/.5,0,1);pos[i*3]=base[i*3];pos[i*3+1]=y;pos[i*3+2]=base[i*3+2]}
+  if(bl)[159,158,160,161,157,386,385,387,388,384].forEach(i=>pos[i*3+1]-=.035);
+  const r=t*.6;pose.yaw=Math.sin(r)*14;pose.pit=Math.sin(r*.7)*5;pose.rol=Math.sin(r*.5)*4;pose.gx=Math.sin(t*.9)*.12;
+  face.rotation.set(pose.pit/57.3,pose.yaw/57.3,pose.rol/57.3);pose.eye=bl?1.2:7.5+Math.sin(t*.8)*.6;pose.eyeN=bl?.03:.09;pose.lip=jaw*120;
+}
+let vy=0,vx=0,zoom=3.6,drag=null,idle=9;
+tw.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,vy,vx];tw.setPointerCapture(e.pointerId);tw.style.cursor='grabbing'});
+tw.addEventListener('pointermove',e=>{if(!drag)return;vy=drag[2]+(e.clientX-drag[0])*.008;vx=clamp(drag[3]+(e.clientY-drag[1])*.006,-.8,.8);idle=0});
+tw.addEventListener('pointerup',()=>{drag=null;tw.style.cursor='grab'});
+tw.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom+e.deltaY*.002,2,7)},{passive:false});
+const ro=new ResizeObserver(()=>{const w=tw.clientWidth,h=tw.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(tw);
+function renderTwin(t,dt){
+  const ys=Math.sin(t*1.1)*.75;scan.position.y=ys;
+  for(let i=0;i<N;i++){
+    const dx=pos[i*3]-prev[i*3],dy=pos[i*3+1]-prev[i*3+1],dz=pos[i*3+2]-prev[i*3+2];
+    spd[i]=spd[i]*.85+Math.sqrt(dx*dx+dy*dy+dz*dz)/(dt||.016)*.15;prev[i*3]=pos[i*3];prev[i*3+1]=pos[i*3+1];prev[i*3+2]=pos[i*3+2];
+    let r=.22,g=.94,b=.84;if(tmode==='heat'){const k=clamp(spd[i]*6,0,1);r=.15+.85*k;g=.85-.4*k;b=.85-.7*k}
+    const sc=Math.max(0,1-Math.abs(pos[i*3+1]-ys)*14);if(i>=NB){r=1;g=.48;b=.24}
+    col[i*3]=r+sc;col[i*3+1]=g+sc;col[i*3+2]=b+sc;
+  }
+  geoP.attributes.position.needsUpdate=true;geoP.attributes.color.needsUpdate=true;if(skin.visible)geoM.computeVertexNormals();
+  idle+=dt;if(!drag&&idle>3)vy+=(Math.sin(t*.25)*.35-vy)*.01;
+  root.rotation.set(vx,vy,0);plinth.rotation.y=t*.15;plinth.children[1].rotation.z=-t*.6;dust.rotation.y=t*.02;
+  const narrow=innerWidth<900;cam.position.z+=((narrow?zoom+.4:zoom)-cam.position.z)*.1;cam.position.y=narrow?-.05:.05;cam.lookAt(0,-.1,0);
+  R.render(scene,cam);
+  $('tYaw').textContent=Math.round(pose.yaw)+'°';$('tPit').textContent=Math.round(pose.pit)+'°';$('tRol').textContent=Math.round(pose.rol)+'°';
+  const ec=Math.abs(pose.yaw)<16&&Math.abs(pose.gx)<.16;$('tGaz').textContent=t_(ec?'fwd':'away');$('tGaz').className='num'+(ec?'':' w');
+}
+
+/* ---------- report ---------- */
+function summary(){
+  const f=samples.filter(s=>s.score!=null);if(f.length<5)return null;
+  const sp=samples.filter(s=>s.speak),fc=samples.filter(s=>s.face),Tt=samples.at(-1).t-samples[0].t||1;
+  return{score:mean(f.map(s=>s.score)),best:Math.max(...f.map(s=>s.score)),low:f.reduce((a,b)=>b.score<a.score?b:a),sub:subScores(samples,samples.at(-1).t),
+    talk:sp.length/samples.length*100,ec:mean(fc.map(s=>s.ec?100:0)),blink:blinkTimes.length*60/Tt,dur:Tt,f0:mean(sp.map(s=>s.f0).filter(x=>x>0))}
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function renderReport(){
+  const S=summary(),L=T[lang];
+  if(!S){$('ins').innerHTML=`<li>${esc(L.start)}</li>`;$('repT').textContent='—';return}
+  const good=SUB.filter(k=>S.sub[k]!=null&&S.sub[k]>=7),bad=SUB.filter(k=>S.sub[k]!=null&&S.sub[k]<6);
+  $('ins').innerHTML=good.map(k=>`<li><b>${esc(L.sub[k])} ${S.sub[k].toFixed(1)}</b> — ${esc(L.strong)}.</li>`).join('')+
+    bad.map(k=>`<li class="w"><b>${esc(L.sub[k])} ${S.sub[k].toFixed(1)}</b> — ${esc(L.tip[k])}.</li>`).join('')+
+    `<li>${esc(L.lowAt(fmt(S.low.t),S.low.score.toFixed(1)))}</li>`;
+  const r=L.r,pad=s=>s.padEnd(20);
+  $('repT').textContent=`${r.t}
+${pad(r.spk)}: ${$('spk').value.trim()||'—'}
+${pad(r.ctx)}: ${$('ctx').value.trim()||'—'}
+${pad(r.src)}: ${r.srcN[src]}
+${pad(r.dur)}: ${fmt(S.dur)}
+
+${pad(r.conf)}: ${S.score.toFixed(1)}/10 (${r.peak} ${S.best.toFixed(1)})
+${SUB.map(k=>'  '+pad(L.sub[k])+': '+(S.sub[k]==null?'—':S.sub[k].toFixed(1))).join('\n')}
+
+${pad(r.talk)}: ${S.talk.toFixed(0)}%
+${pad(r.ec)}: ${S.ec.toFixed(0)}%
+${pad(r.bl)}: ${S.blink.toFixed(0)} /min
+${pad(r.f0)}: ${S.f0?S.f0.toFixed(0)+' Hz':'—'}
+
+${r.sug}:
+${bad.length?bad.map(k=>'- '+L.tip[k]).join('\n'):'- '+r.keep}
+
+${r.n}`;
+}
+$('bRep').onclick=()=>{renderReport();$('modal').classList.add('on');$('mClose').focus()};
+$('mClose').onclick=()=>$('modal').classList.remove('on');
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.remove('on')});
+$('copy').onclick=()=>navigator.clipboard.writeText($('repT').textContent).then(()=>$('copied').textContent=t_('copied'),()=>$('copied').textContent=t_('copyFail'));
+$('dl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('repT').textContent],{type:'text/plain'}));a.download='laporan-lensa-twin.txt';document.body.appendChild(a);a.click();a.remove()}catch(e){}};
+['spk','ctx'].forEach(i=>$(i).addEventListener('input',()=>{renderReport();if(src!=='demo'&&i==='spk')$('whoN').textContent=$('spk').value.trim()||$('whoN').dataset.def}));
+
+/* ---------- sources ---------- */
+function resetRun(){samples=[];MET.forEach(m=>ring[m.k].length=0);blinkTimes=[];eyeBase=null;emaScore=null;lastSub={};lastSampleT=-1;faceOk=false;lm=null;face.rotation.set(0,0,0);paintScore()}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function setSrc(s){src=s;['bCam','bVid','bDemo'].forEach(id=>$(id).setAttribute('aria-pressed',id===({cam:'bCam',file:'bVid',demo:'bDemo'})[s]));
+  $('whoT').textContent=t_(s==='demo'?'sim':s==='cam'?'camLive':'live');bg.classList.toggle('on',s!=='demo');bg.classList.toggle('mir',mirror);$('empty').textContent=''}
+async function startCam(){
+  ensureAudio();actx&&actx.resume&&actx.resume();
+  try{
+    stopCam();const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:true,noiseSuppression:false}});
+    stream=s;bg.pause();bg.removeAttribute('src');bg.srcObject=s;bg.muted=true;await bg.play();
+    mirror=true;resetRun();loadFM();routeMic(s);camStart=performance.now();running=true;setSrc('cam');
+    $('whoN').dataset.def=t_('cam').toUpperCase();$('whoN').textContent=$('spk').value.trim()||$('whoN').dataset.def;$('play').textContent='❚❚';
+  }catch(e){$('empty').textContent=t_('camErr')}
+}
+function loadFile(f){
+  if(!f||!/^video\//.test(f.type))return;
+  stopCam();bg.srcObject=null;bg.src=URL.createObjectURL(f);bg.muted=false;mirror=false;resetRun();loadFM();routeFile();setSrc('file');
+  $('whoN').dataset.def=f.name.replace(/\.[^.]+$/,'').slice(0,40);$('whoN').textContent=$('spk').value.trim()||$('whoN').dataset.def;
+  ensureAudio();actx&&actx.resume&&actx.resume();bg.play().catch(()=>{});
+}
+$('bCam').onclick=startCam;$('bVid').onclick=()=>$('file').click();
+$('file').addEventListener('change',e=>loadFile(e.target.files[0]));
+$('bDemo').onclick=()=>{stopCam();bg.pause();mirror=false;resetRun();running=true;setSrc('demo');$('whoN').textContent='DEMO';$('play').textContent='❚❚'};
+const app=$('app');
+app.addEventListener('dragover',e=>e.preventDefault());app.addEventListener('drop',e=>{e.preventDefault();loadFile(e.dataTransfer.files[0])});
+$('play').onclick=()=>{
+  if(src==='file'){ensureAudio();actx&&actx.resume&&actx.resume();bg.paused?bg.play().catch(()=>{}):bg.pause()}
+  else{running=!running;$('play').textContent=running?'❚❚':'▶';if(!running)renderReport()}
+};
+bg.addEventListener('play',()=>{if(src==='file')$('play').textContent='❚❚'});
+bg.addEventListener('pause',()=>{if(src==='file'){$('play').textContent='▶';renderReport()}});
+bg.addEventListener('seeked',()=>{lastSampleT=bg.currentTime-1});
+let muted=false;$('mute').onclick=()=>{muted=!muted;if(gain)gain.gain.value=muted?0:1;$('mute').textContent=muted?'🔇':'🔊'};
+
+/* ---------- loop ---------- */
+let lt=performance.now(),fc=0,ft=0,demoT=0;
+function loop(now){
+  const dt=Math.min(.1,(now-lt)/1000);lt=now;const t=now/1000;
+  if(src==='demo'){
+    if(running){demoT+=dt;demoTwin(demoT);fc++;
+      if(demoT-lastSampleT>=.1){lastSampleT=demoT;const sp=Math.sin(demoT*.7)>-.5;
+        takeSample(demoT,{db:sp?-24+Math.sin(demoT*3.1)*5+Math.random()*3:-58,f0:sp?150+Math.sin(demoT*1.7)*28+Math.random()*10:0});
+        if(samples.length>1200){resetRun();demoT=0}}}
+  }else{
+    const live=src==='cam'?running:!bg.paused;
+    if(fmReady&&!fmBusy&&live&&bg.readyState>=2){fmBusy=true;fm.send({image:bg}).then(()=>{fmBusy=false;fc++}).catch(()=>fmBusy=false)}
+    const vt=nowT();if(live&&vt-lastSampleT>=.1){lastSampleT=vt;takeSample(vt,readAudio())}
+  }
+  ft+=dt;if(ft>1){const f=fc/ft;fc=0;ft=0;$('fps').textContent=Math.round(f)+' fps';chip('cFps',f>2?'on':'')}
+  drawOverlay();renderTwin(t,dt);MET.forEach(spark);drawTL();
+  requestAnimationFrame(loop);
+}
+try{if(self!==top)$('dl').hidden=true}catch(e){$('dl').hidden=true}
+applyLang();requestAnimationFrame(loop);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
